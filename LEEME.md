@@ -14,7 +14,7 @@ Prototipo para la Hackathon Tertulias 2026 (eje: personas mayores).
 
 ## Qué hace
 
-- **3 modos:** 🎤 Hablando · ⌨️ Escribiendo · 🖼️ Con fotos.
+- **2 modos:** 🎤 Hablando · ⌨️ Escribiendo (si el navegador no reconoce voz, parte en Escribiendo).
 - **Catálogo siempre visible** ("Nuestros productos"): categorías, buscador y botones grandes ＋ Agregar / − cantidad ＋. Lo que está en la canasta se marca en verde.
 - **Preguntas por voz sobre productos:** "¿qué frutas tiene?" muestra las frutas y las nombra; "¿cuánto está la palta?" dice el precio y ofrece agregarla; "¿tiene frutillas?" responde y la destaca en pantalla; "¿qué quesos tiene?" nombra los quesos.
 - **Lo de siempre:** se calcula solo con los 8 pedidos anteriores (falsos) de la señora Rosa. Entra lo que aparece en al menos el 60% de sus pedidos.

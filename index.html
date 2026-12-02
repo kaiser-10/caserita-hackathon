@@ -59,9 +59,6 @@
   .zona-texto input{flex:1;font-size:1.2rem;padding:.8rem 1rem;border:3px solid var(--verde);border-radius:14px;min-height:64px}
   .btn-prim{background:var(--verde);color:#fff;border:none;border-radius:14px;padding:.6rem 1.3rem;font-weight:800;font-size:1.15rem;min-height:64px}
 
-  .zona-facil .atajos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:1rem 0}
-  .atajo{min-height:90px;border-radius:16px;border:3px solid var(--naranjo);background:#FFF4EC;font-weight:800;font-size:1.1rem}
-  .atajo span{display:block;font-size:2rem}
   .categorias{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem}
   .categoria{border:2px solid var(--verde);background:#fff;color:var(--verde);border-radius:999px;padding:.3rem .9rem;font-weight:700;min-height:48px}
   .categoria[aria-pressed="true"]{background:var(--verde);color:#fff}
@@ -143,7 +140,6 @@
     <div class="modos" role="group" aria-label="Cómo quiere comprar">
       <button class="modo" data-modo="voz" aria-pressed="true">🎤 Hablando</button>
       <button class="modo" data-modo="texto" aria-pressed="false">⌨️ Escribiendo</button>
-      <button class="modo" data-modo="facil" aria-pressed="false">🖼️ Con fotos</button>
     </div>
 
     <div class="tarjeta">
@@ -162,14 +158,6 @@
         <button class="btn-prim" type="submit">Enviar</button>
       </form>
 
-      <div class="zona-facil" id="zonaFacil" hidden>
-        <div class="atajos">
-          <button class="atajo" data-frase="lo de siempre"><span>⭐</span>Lo de siempre</button>
-          <button class="atajo" data-frase="quiero hacer cazuela"><span>🍲</span>Para cazuela</button>
-          <button class="atajo" data-frase="quiero hacer ensalada"><span>🥗</span>Para ensalada</button>
-          <button class="atajo" data-frase="eso es todo"><span>✅</span>Terminar pedido</button>
-        </div>
-      </div>
     </div>
 
     <div class="tarjeta" id="catalogo" style="margin-top:1.2rem">
@@ -675,7 +663,7 @@ function cargar(){
   try { d = JSON.parse(localStorage.getItem(CONFIG.claveStorage)); } catch(e){}
   S.historial = (d && Array.isArray(d.historial)) ? d.historial : historialInicial();
   S.carro = (d && Array.isArray(d.carro)) ? d.carro.filter(i => PROD[i.id]) : [];
-  S.lenta = !!(d && d.lenta); S.fs = (d && d.fs) || 20; S.modo = (d && d.modo) || 'voz';
+  S.lenta = !!(d && d.lenta); S.fs = (d && d.fs) || 20; S.modo = (d && ['voz','texto'].includes(d.modo)) ? d.modo : 'voz';
   S.habitual = calcularHabitual(S.historial);
 }
 
@@ -902,7 +890,6 @@ function cambiarModo(m){
   document.querySelectorAll('.modo').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m));
   $('#zonaVoz').hidden = m !== 'voz';
   $('#zonaTexto').hidden = m !== 'texto';
-  $('#zonaFacil').hidden = m !== 'facil';
   if (m === 'texto') $('#entrada').focus();
   guardar();
 }
@@ -992,7 +979,7 @@ function aplicarAjustes(){
 }
 
 /* ---------- arranque ---------- */
-cargar(); aplicarAjustes(); pintarCarro(); pintarFacil(); cambiarModo(S.modo); saludoInicial();
+cargar(); if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) S.modo = 'texto'; aplicarAjustes(); pintarCarro(); pintarFacil(); cambiarModo(S.modo); saludoInicial();
 if (!Reconocimiento) avisar('Para hablarle a la Caserita use Google Chrome. Igual puede escribir o elegir con fotos.');
 
 $('#btnMic').onclick = () => {
@@ -1006,7 +993,6 @@ document.addEventListener('keydown', e => {
 });
 document.querySelectorAll('.modo').forEach(b => b.onclick = () => cambiarModo(b.dataset.modo));
 $('#zonaTexto').onsubmit = e => { e.preventDefault(); const v = $('#entrada').value; $('#entrada').value = ''; procesar(v); };
-document.querySelectorAll('.atajo').forEach(b => b.onclick = () => procesar(b.dataset.frase));
 $('#btnTerminar').onclick = () => procesar('eso es todo');
 $('#btnHistorial').onclick = abrirHistorial;
 $('#buscador').oninput = e => { busqueda = e.target.value; pintarFacil(); };
