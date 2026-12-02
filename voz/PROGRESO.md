@@ -43,3 +43,34 @@
 - Web del compañero: `kaiser-10/caserita-hackathon`, clonada en `../caserita-web`.
 - El servicio se sincroniza a `voz/` en la rama `voz-backend` con `scripts/sync_web.sh`. PR borrador: https://github.com/kaiser-10/caserita-hackathon/pull/1
 - Identidad git local: matta13 con email noreply de GitHub.
+
+## Fase 5 — Endpoint y página de prueba ✅ (adelantada a la Fase 4)
+- `app/main.py` FastAPI en **:8008** (la web usa :8000): `POST /text/turn`, `POST /voice/turn`, `POST /reset`, `GET /health`. CORS abierto. Timeout de turno 15 s → 504; LLM caído → 503 (la web cae a modo demo).
+- `static/test.html` (mantener para hablar + texto), `CONTRATO_API.md`, `scripts/run.sh`, `scripts/prueba_integracion.sh`. 109 tests (API con agente mockeado).
+- **Prueba real (corrida por el usuario):** "3 paltitas maduritas pa hoy" → CONFIRMAR_CONVERSION 0,6 kg (3,9 s); "sí" → agregar palta 0.6 nota maduras (2,6 s); voz sintética "un kilo de papas" → transcripción correcta y agregado (ASR 175 s = descarga + carga inicial de whisper small; latencia real pendiente Fase 4).
+- **Web conectada:** `cerebroIA()` en `caserita.html`/`index.html` → `/text/turn` con la canasta de la página; fallback al modo demo; `?api=` para cambiar URL. PR #1 actualizado (rama reconstruida con merge de main, sin force push).
+- Decisión: en el demo se usa el ASR de Chrome de la web; Whisper (`/voice/turn`) queda como alternativa.
+
+## Fase 4 — Voz (ASR) ✅
+- 20 audios del usuario (`data/audios/martin_*.wav`, no se versionan) + `esperado.json`. `scripts/eval_asr.py`: WER (números/unidades normalizados) y % producto correcto vía búsqueda.
+- Hardware sin GPU → CPU int8. Comparación:
+  | modelo | prompt | WER | producto | latencia media / p95 |
+  |---|---|---|---|---|
+  | small | listado del catálogo (v1) | 37 %* | 15/16 | 3,8 s / 4,2 s |
+  | small | sin prompt | 23 % | 14/16 | 3,7 s / 5,7 s |
+  | base | palabras clave | 44 % | 12/16 | 1,7 s |
+  | **small** | **palabras clave (final)** | **16,5 %** | **16/16 (100 %)** | **3,6 s / 3,9 s** |
+  | medium | — | — | — | detenido: > 9 min de CPU sin terminar 20 audios → inviable en vivo |
+  (*v1 sin normalizar números.)
+- **Hallazgo:** con el prompt tipo listado Whisper "repetía" el prompt en audios cortos ("Y un quesito" → "Queso, queso mantecoso en trozo, queso mantecoso laminado 25"; "¿Cuánto llevo?" → "Queso chanco laminado 25"). Peligroso (agregaría productos).
+  Arreglo: prompt corto de palabras clave sin frases textuales ni formatos + **guardia en código** `parece_eco` (≥5 palabras seguidas del prompt → retranscribe sin prompt). Tests en `tests/test_asr.py`.
+- **Decisión:** `small` int8 + prompt de palabras clave. En el demo la web usa el ASR de Chrome; Whisper queda en `/voice/turn` y en `static/test.html`.
+
+## Fase 6 — Demo ✅
+- `DEMO.md`: preparación, guion de 14 turnos, qué contar, plan B. `scripts/ensayo_demo.py` corre el guion por `/text/turn` imitando la web.
+- **Ensayo 1** destapó 2 problemas: (a) "en trozo" → el LLM agregó ¼ kg sin preguntar y luego otro ¼ con el "sí" (0,5 kg); (b) un turno de 14,6 s por reintentar el mismo modelo tras timeout.
+  Arreglos en código (`agent.py`): se descarta una cantidad que la clienta no mencionó (frase actual o anterior; "un/una" no cuenta en productos por kilo) salvo propuesta pendiente; no se re-agrega un producto agregado en el turno anterior si no se dijo cantidad. `llm.py`: timeout → siguiente modelo de inmediato, 6 s por llamada.
+- **Ensayo 2:** 14 turnos OK (queso ¼ propuesto y confirmado; total $41.038 → aprobación de Carolina). Media 2,5 s, máx 4,1 s.
+- Eval agente tras las guardias: 13/15 → 2 fallos analizados: cilantro (respondía sin herramienta → regla 7c) y un timeout de ambos Gemini bajo carga de CPU. Re-corridos: OK.
+- Web: id de sesión nuevo por carga de página → "Reiniciar demo" limpia también la conversación del servicio.
+- **Riesgo abierto:** sin key de Groq, si ambos Gemini fallan el turno lo responde el modo demo de la web.

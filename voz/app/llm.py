@@ -76,7 +76,7 @@ def _desc_error(e: Exception) -> str:
 
 
 def chat(messages: list[dict], tools: list[dict] | None = None, tool_choice: str | None = None,
-         temperature: float = 0.2, timeout: float = 8.0):
+         temperature: float = 0.2, timeout: float = 6.0):
     provs = _proveedores()
     if not provs:
         raise LLMError("No hay API keys configuradas (GEMINI_API_KEY / GROQ_API_KEY)")
@@ -99,8 +99,10 @@ def chat(messages: list[dict], tools: list[dict] | None = None, tool_choice: str
                 STATS["fallos"][nombre] = STATS["fallos"].get(nombre, 0) + 1
                 # 429/503 (cuota o modelo saturado): pasar de inmediato al siguiente proveedor.
                 # Timeout/conexión/5xx: un reintento rápido en el mismo.
+                # Timeout: tampoco se reintenta el mismo modelo (en el demo la web espera máx. 12 s).
+                import openai
                 code = getattr(e, "status_code", None)
-                if intento == 0 and _reintentable(e) and code not in (429, 503):
+                if intento == 0 and isinstance(e, openai.APIConnectionError) and not isinstance(e, openai.APITimeoutError):
                     time.sleep(0.5)
                     continue
                 break
