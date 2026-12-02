@@ -282,10 +282,23 @@
    ===================================================================== */
 
 /* ---------- 1. CONFIG ---------- */
+// Servicio de voz: ?api=https://... en la URL lo activa y queda guardado en este navegador (?api=no lo borra).
+// En localhost se usa http://localhost:8008 por defecto. En la página publicada, sin ?api, se usa el modo demo.
+function urlServicioVoz(){
+  const clave = 'caserita-api-voz';
+  const q = new URLSearchParams(location.search).get('api');
+  try {
+    if (q === 'no' || q === '') { localStorage.removeItem(clave); return ''; }
+    if (q) { localStorage.setItem(clave, q); return q; }
+    const guardada = localStorage.getItem(clave);
+    if (guardada) return guardada;
+  } catch(e){ if (q && q !== 'no') return q; }
+  return ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:8008' : '';
+}
 const CONFIG = {
   cerebro: 'ia',            // 'demo' (sin internet) o 'ia' (servicio de voz en voz/, ver voz/CONTRATO_API.md)
-  // URL del servicio de voz. Se puede cambiar sin tocar código con ?api=http://otra-ip:8008 en la URL.
-  apiVoz: (new URLSearchParams(location.search)).get('api') || 'http://localhost:8008',
+  // URL del servicio de voz (ver urlServicioVoz más abajo). Vacía = solo modo demo.
+  apiVoz: urlServicioVoz(),
   iaTimeoutMs: 12000,       // si la IA no responde en este tiempo, contesta el modo demo
   limiteAprobacion: 40000,  // pedidos sobre este monto los aprueba la hija
   silencioMs: 2500,         // cuánto silencio esperar antes de cortar el micrófono
@@ -708,6 +721,7 @@ function idSesionIA(){ return sesionIA; }
 const ACCIONES_WEB = new Set(['agregar','cantidad','quitar','mostrar_categoria','mostrar_producto','confirmar','alerta_fraude']);
 
 async function cerebroIA(texto, estado){
+  if (!CONFIG.apiVoz) throw new Error('sin servicio de voz configurado');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), CONFIG.iaTimeoutMs);
   try {
