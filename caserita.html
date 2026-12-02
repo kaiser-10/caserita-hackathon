@@ -422,7 +422,10 @@ const NUMEROS = {un:1, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, s
 function buscarProductos(t){
   // Busca primero los sinónimos más largos ("leche sin lactosa" antes que "leche")
   const todos = [];
-  CATALOGO.forEach(p => p.alias.forEach(a => todos.push({p, a})));
+  CATALOGO.forEach(p => p.alias.forEach(a => {
+    todos.push({p, a});
+    if (!/s$/.test(a) && !a.includes(' ')){ todos.push({p, a: a + 's'}); todos.push({p, a: a + 'es'}); } // plurales: cafes, panes, sales...
+  }));
   todos.sort((x, y) => y.a.length - x.a.length);
   let texto = t; const encontrados = [];
   for (const {p, a} of todos){
@@ -430,7 +433,10 @@ function buscarProductos(t){
     let pos = texto.indexOf(patron);
     while (pos !== -1){
       const q = leerCantidad(texto.slice(0, pos), p);
-      encontrados.push({p, pos, cantidad: q === null ? 1 : q, explicita: q !== null, mas: / mas /.test(texto.slice(pos + patron.length - 1, pos + patron.length + 5))});
+      const antes = ' ' + texto.slice(0, pos).trim().split(' ').slice(-4).join(' ') + ' ';
+      const despues = texto.slice(pos + patron.length - 1, pos + patron.length + 6);
+      const mas = / (mas|otra|otro|otras|otros|adicional|extra) /.test(antes) || / mas /.test(despues);
+      encontrados.push({p, pos, cantidad: q === null ? 1 : q, explicita: q !== null, mas});
       texto = texto.slice(0, pos) + ' ' + '_'.repeat(a.length) + ' ' + texto.slice(pos + patron.length);
       pos = texto.indexOf(patron);
     }
@@ -604,10 +610,10 @@ function cerebroDemo(textoOriginal, estado){
       const notaProd = nota && ['palta','platano','tomate'].includes(e.p.id) ? nota : undefined;
       if (carroIds.has(e.p.id)){
         const actual = (estado.carro.find(i => i.id === e.p.id) || {cantidad:0}).cantidad;
-        const nueva = !e.explicita ? actual : (e.mas ? actual + e.cantidad : e.cantidad);
+        const nueva = e.mas ? +(actual + e.cantidad).toFixed(2) : (e.explicita ? e.cantidad : actual);
         acc.push({tipo:'cantidad', id:e.p.id, cantidad:nueva, nota:notaProd});
         agregados.push(nueva !== actual ? `${nombreVoz(e.p)}, ahora ${cantidadTexto(e.p, nueva)}${notaProd ? ', ' + notaProd : ''}`
-                                        : `${nombreVoz(e.p)}${notaProd ? ' ' + notaProd : ', ya venían en su canasta'}`);
+                                        : `${nombreVoz(e.p)}${notaProd ? ' ' + notaProd : ' ya está en su canasta (' + cantidadTexto(e.p, actual) + '). Si quiere más, dígame por ejemplo "otro" o "dos más"'}`);
       } else {
         acc.push({tipo:'agregar', id:e.p.id, cantidad:e.cantidad, nota:notaProd});
         agregados.push(`${queLleva(e.p, e.cantidad)}${notaProd ? ', ' + notaProd : ''}`);
