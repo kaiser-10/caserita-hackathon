@@ -14,7 +14,7 @@ Prototipo para la Hackathon Tertulias 2026 (eje: personas mayores).
 
 ## Qué hace
 
-- **3 modos:** 🎤 Hablando · ⌨️ Escribiendo · 🖼️ Con fotos.
+- **2 modos:** 🎤 Hablando · ⌨️ Escribiendo (si el navegador no reconoce voz, parte en Escribiendo).
 - **Catálogo siempre visible** ("Nuestros productos"): categorías, buscador y botones grandes ＋ Agregar / − cantidad ＋. Lo que está en la canasta se marca en verde.
 - **Preguntas por voz sobre productos:** "¿qué frutas tiene?" muestra las frutas y las nombra; "¿cuánto está la palta?" dice el precio y ofrece agregarla; "¿tiene frutillas?" responde y la destaca en pantalla; "¿qué quesos tiene?" nombra los quesos.
 - **Lo de siempre:** se calcula solo con los 8 pedidos anteriores (falsos) de la señora Rosa. Entra lo que aparece en al menos el 60% de sus pedidos.
@@ -24,9 +24,16 @@ Prototipo para la Hackathon Tertulias 2026 (eje: personas mayores).
 - **Confirmación hablada** antes de enviar el pedido.
 - **Hija en copia:** pedidos sobre $40.000 los aprueba Carolina desde su "celular".
 - **Antifraude:** "me llamaron del banco..." activa una alerta y avisa a la hija.
-- **Accesibilidad:** letra grande ajustable (A+/A−), voz lenta, sonidos al agregar, subtítulos siempre, todo usable con teclado (barra espaciadora = micrófono).
+- **Pensado para personas mayores:**
+  - Lo último que dijo la Caserita se muestra **en grande**, con un botón **🔁 Repetir lo que dijo** (también funciona diciendo "¿qué dijo?" o "repita"). La conversación completa queda plegada en "Ver toda la conversación".
+  - Un **letrero de estado** dice en palabras qué está pasando: "Apriete el botón naranjo", "La estoy escuchando… hable ahora", "Un momentito…", "La Caserita está hablando".
+  - **Barra fija abajo** con la cantidad de productos, el total, **↩ Deshacer** y **✅ Terminar pedido**, siempre a la vista.
+  - Botones **"Quitar"** con texto en la canasta (en vez de ✕).
+  - **Pantalla final** grande al confirmar: qué llega, cuándo y cuánto paga.
+  - **⚙️ Ajustes** guarda lo que no es del día a día: letra más grande o más chica, hablar más lento y reiniciar demo.
+  - Precios escritos en simple ("$1.290 el kilo"), sin animaciones si el celular tiene activado "reducir movimiento", y todo usable con teclado (barra espaciadora = micrófono).
 - **Historial:** "📋 Mis pedidos" muestra los pedidos y lo que la Caserita aprendió.
-- **↺ Reiniciar demo** antes de presentar, para dejar todo limpio.
+- **⚙️ Ajustes → Reiniciar demo** antes de presentar, para dejar todo limpio.
 
 ## Para el compañero de la IA 🤖
 
