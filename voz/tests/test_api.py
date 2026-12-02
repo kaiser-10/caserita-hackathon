@@ -105,3 +105,17 @@ def test_voice_vacio(client, monkeypatch):
     assert r.status_code == 200
     j = r.json()
     assert j["respuesta_texto"].startswith("No le escuché") and j["acciones"] == [] and CLAVES <= set(j)
+
+
+def test_limite_de_turnos_por_minuto(monkeypatch):
+    from fastapi.testclient import TestClient
+    import app.main as m
+    monkeypatch.setenv("RATE_MAX_POR_MIN", "2")
+    m._TURNOS_RECIENTES.clear()
+    monkeypatch.setattr(m.agent, "turno", lambda sid, texto, carro_web=None: {
+        "respuesta_texto": "ok", "acciones": [], "productos_mostrar": [], "carro": {"items": [], "total": 0},
+        "esperando": None, "debug": {}})
+    c = TestClient(m.app)
+    codigos = [c.post("/text/turn", json={"session_id": "r", "texto": "hola"}).status_code for _ in range(3)]
+    m._TURNOS_RECIENTES.clear()
+    assert codigos == [200, 200, 429]

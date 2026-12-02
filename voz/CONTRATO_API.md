@@ -13,7 +13,11 @@ scripts/run.sh                       # → http://localhost:8008  (página de pr
 
 Ya está conectado en `cerebroIA()` (sección 5):
 
-- `CONFIG.cerebro = 'ia'` y `CONFIG.apiVoz = 'http://localhost:8008'`. La URL se puede cambiar sin tocar el código: `caserita.html?api=http://192.168.1.20:8008`.
+- `CONFIG.cerebro = 'ia'`. La URL del servicio sale de `urlServicioVoz()`:
+  - `?api=https://...` en la URL la activa y queda guardada en el navegador. `?api=no` la borra.
+  - En `localhost` se usa por defecto `http://localhost:8008`.
+  - En la página publicada (GitHub Pages) **sin** `?api` no se llama a ningún servicio: modo demo puro, sin permisos raros del navegador.
+- Para probar la página publicada desde otros dispositivos: `scripts/tunel.sh` (túnel https de Cloudflare) imprime el link listo.
 - Cada turno envía el texto reconocido por Chrome y **la canasta de la página**. La página es la fuente de verdad: si la señora quita algo con ✕ o con Deshacer, el servicio se entera en el turno siguiente.
 - Si el servicio no responde en 12 s, o responde con un error, la página usa su **modo demo** como antes. El demo nunca se queda mudo.
 - Cuando llega `confirmar`, la página ya habla y avisa a Carolina con `confirmarPedido()`. Por eso se omite el texto del servicio, para no hablar dos veces.
@@ -45,7 +49,7 @@ Respuesta `200`:
 ## Otros
 - `POST /reset` con `{"session_id": "..."}` borra el historial y el carro de esa sesión.
 - `GET /health` devuelve `{"ok": true, "proveedores": [...], "asr_cargado": false}`.
-- Errores: `400` texto vacío · `503` LLM no disponible · `504` el turno pasó de 15 s · `500` error interno. Ante cualquiera de ellos, la web usa el modo demo.
+- Errores: `400` texto vacío · `429` más de 40 turnos por minuto · `503` LLM no disponible · `504` el turno pasó de 15 s · `500` error interno. Ante cualquiera de ellos, la web usa el modo demo.
 
 ## Acciones (mismo formato que `aplicar()` de la web)
 

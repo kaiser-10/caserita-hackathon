@@ -56,6 +56,16 @@ Si en el turno 10 la Caserita no pregunta por el café (pasa a veces), decir "**
 4. **Mostrar el servicio solo:** `http://localhost:8008/`, página de prueba con botón "mantener para hablar" (Whisper local) y campo de texto.
 5. **Ensayo por consola**, sin navegador: `.venv/bin/python scripts/ensayo_demo.py --con-carolina` (corre todo el guion e imprime tiempos).
 
+## Probar en la página publicada (GitHub Pages) desde cualquier dispositivo
+```bash
+scripts/run.sh          # terminal 1: servicio
+scripts/tunel.sh        # terminal 2: túnel https público + imprime el link
+```
+El script muestra un link como `https://kaiser-10.github.io/caserita-hackathon/caserita.html?api=https://xxxx.trycloudflare.com`.
+Ábralo en Chrome, en cualquier celular o computador. La URL del servicio queda guardada en ese navegador (`?api=no` la borra).
+Sin `?api`, la página publicada usa solo su modo demo. La URL del túnel cambia cada vez que se abre.
+El servicio limita a 40 turnos por minuto (`RATE_MAX_POR_MIN`), porque cada turno gasta cuota de Gemini.
+
 ## Si el demo corre en otro computador
 - Copiar `apikey.env` (la key de Gemini) a la raíz del proyecto. Nunca subirla a git.
 - Si el servicio corre en otra máquina: `http://localhost:8000/caserita.html?api=http://IP-DEL-SERVICIO:8008`.

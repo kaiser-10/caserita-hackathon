@@ -45,6 +45,35 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Caserita voz", lifespan=lifespan)
+
+# Límite global de turnos por minuto: el servicio puede quedar expuesto por un túnel público durante el demo
+# y cada turno gasta cuota gratis de Gemini.
+_TURNOS_RECIENTES: list[float] = []
+
+
+def _max_por_min() -> int:
+    try:
+        return int(os.environ.get("RATE_MAX_POR_MIN", "40"))
+    except ValueError:
+        return 40
+
+
+@app.middleware("http")
+async def limite_y_red_privada(request: Request, call_next):
+    if request.method == "POST" and request.url.path in ("/text/turn", "/voice/turn"):
+        ahora = time.time()
+        while _TURNOS_RECIENTES and ahora - _TURNOS_RECIENTES[0] > 60:
+            _TURNOS_RECIENTES.pop(0)
+        if len(_TURNOS_RECIENTES) >= _max_por_min():
+            return JSONResponse({"error": "demasiadas_solicitudes"}, status_code=429,
+                                headers={"Access-Control-Allow-Origin": "*"})
+        _TURNOS_RECIENTES.append(ahora)
+    resp = await call_next(request)
+    # Chrome (Private/Local Network Access): permite que una página pública https llame a localhost.
+    resp.headers["Access-Control-Allow-Private-Network"] = "true"
+    return resp
+
+
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 (ROOT / "static").mkdir(exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
