@@ -83,7 +83,8 @@
   .item .emoji{font-size:2.2rem;width:2.6rem;text-align:center}
   .item .info{flex:1;min-width:0}
   .item .nombre{font-weight:800;font-size:1.1rem}
-  .item .detalle{color:var(--gris);font-size:.95rem}
+  .item .detalle{color:var(--gris);font-size:1rem}
+  .item .detalle b{color:var(--texto)}
   .item .valor{font-weight:800;font-size:1.1rem;white-space:nowrap}
   .item button{flex-shrink:0;border:2px solid var(--alerta);color:var(--alerta);background:#fff;border-radius:10px;min-width:48px;min-height:48px;font-weight:800}
   .item.nuevo{animation:brillo 1.2s}
@@ -117,6 +118,42 @@
   .pedido .fecha{font-weight:800}
   .aviso{background:#FEF3C7;border:2px solid #D97706;border-radius:14px;padding:.6rem .9rem;margin-bottom:1rem}
   [hidden]{display:none !important}
+
+  /* --- Mejoras para personas mayores --- */
+  body{padding-bottom:120px}
+  .estado{font-size:1.25rem;font-weight:800;padding:.7rem 1rem;border-radius:14px;margin-bottom:.8rem;background:#F3F4F6;border:3px solid #D1D5DB}
+  .estado[data-estado="escuchando"]{background:#FDE7EA;border-color:var(--alerta);color:var(--alerta)}
+  .estado[data-estado="pensando"]{background:#FEF3C7;border-color:#D97706;color:#7C2D12}
+  .estado[data-estado="hablando"]{background:var(--verde-claro);border-color:var(--verde);color:var(--verde)}
+  .usted{font-size:1.1rem;color:var(--gris);margin:.2rem 0 .6rem}
+  .usted b{color:var(--texto)}
+  .ultimo{background:var(--verde-claro);border-radius:18px;padding:1rem 1.2rem;font-size:1.4rem;line-height:1.5;min-height:4.5rem}
+  .ultimo .quien{display:block;font-size:.95rem;font-weight:800;color:var(--verde);margin-bottom:.2rem}
+  .ultimo.alerta{background:var(--alerta-fondo);border:3px solid var(--alerta)}
+  .ultimo.alerta .quien{color:var(--alerta)}
+  .fila-repetir{display:flex;justify-content:flex-end;margin:.6rem 0}
+  .btn-repetir{background:#fff;border:3px solid var(--verde);color:var(--verde);border-radius:14px;min-height:56px;padding:.3rem 1.1rem;font-weight:800;font-size:1.1rem}
+  .historia summary{cursor:pointer;color:var(--gris);font-weight:700;padding:.4rem 0;min-height:44px}
+  .historia .conversacion{margin-top:.5rem;border-top:1px solid var(--borde);padding-top:.6rem}
+  .item button{min-width:auto;padding:0 .8rem;font-size:1rem}
+  .barra-fija{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:3px solid var(--verde);
+    box-shadow:0 -6px 16px rgba(0,0,0,.12);display:flex;align-items:center;gap:.8rem;padding:.7rem 1.2rem;flex-wrap:wrap}
+  .barra-fija .resumen{flex:1;font-size:1.3rem;font-weight:800;min-width:220px}
+  .barra-fija .resumen strong{color:var(--verde);font-size:1.6rem}
+  .btn-deshacer{background:#fff;border:3px solid var(--gris);color:var(--texto);border-radius:14px;min-height:64px;padding:.3rem 1.1rem;font-weight:800;font-size:1.1rem}
+  .ajustes{display:flex;flex-direction:column;gap:.7rem;margin:1rem 0}
+  .btn-ajuste{min-height:64px;border-radius:14px;border:3px solid var(--verde);background:#fff;color:var(--verde);font-weight:800;font-size:1.15rem;text-align:left;padding:.4rem 1rem}
+  .btn-ajuste[aria-pressed="true"]{background:var(--verde);color:#fff}
+  .btn-ajuste.peligro{border-color:var(--borde);color:var(--gris);font-size:1rem}
+  dialog.listo{text-align:center;max-width:560px}
+  dialog.listo .check{font-size:4.5rem}
+  dialog.listo h2{font-size:1.8rem}
+  dialog.listo .grande{font-size:1.35rem;font-weight:700}
+  dialog.listo ul{text-align:left;font-size:1.1rem;max-height:240px;overflow-y:auto;padding-left:1.2rem}
+  dialog.listo .btn-prim{width:100%;font-size:1.3rem}
+  .emoji svg{width:1em;height:1em;vertical-align:-.1em}
+  #btnMic{margin-bottom:.3rem}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important;scroll-behavior:auto !important} }
 </style>
 </head>
 <body>
@@ -128,10 +165,7 @@
   </div>
   <div class="herramientas">
     <button class="btn-sec" id="btnHistorial">📋 Mis pedidos</button>
-    <button class="btn-sec" id="btnLenta" aria-pressed="false">🐢 Voz lenta</button>
-    <button class="btn-sec" id="btnLetraMas" aria-label="Agrandar letra">A+</button>
-    <button class="btn-sec" id="btnLetraMenos" aria-label="Achicar letra">A−</button>
-    <button class="btn-sec" id="btnReiniciar">↺ Reiniciar demo</button>
+    <button class="btn-sec" id="btnAjustes">⚙️ Ajustes</button>
   </div>
 </header>
 
@@ -143,13 +177,24 @@
     </div>
 
     <div class="tarjeta">
-      <h2>Conversación</h2>
       <div id="aviso" class="aviso" hidden></div>
-      <div class="conversacion" id="conversacion" aria-live="polite" aria-relevant="additions"></div>
+      <div id="estado" class="estado" role="status" data-estado="listo">🎤 Apriete el botón naranjo para hablar</div>
+      <p class="usted" id="usted" hidden></p>
+      <div class="ultimo" id="ultimo" aria-live="polite">
+        <span class="quien">🥬 La Caserita dice:</span>
+        <span id="ultimoTexto"></span>
+      </div>
+      <div class="fila-repetir">
+        <button class="btn-repetir" id="btnRepetir">🔁 Repetir lo que dijo</button>
+      </div>
+      <details class="historia">
+        <summary>Ver toda la conversación</summary>
+        <div class="conversacion" id="conversacion"></div>
+      </details>
 
       <div class="zona-voz" id="zonaVoz">
         <button id="btnMic" aria-label="Apretar para hablar">🎤</button>
-        <div class="ayuda-mic" id="ayudaMic">Apriete el botón (o la barra espaciadora) y hable tranquila.<br>Cuando termine, espere un poquito o vuelva a apretar.</div>
+        <div class="ayuda-mic" id="ayudaMic">Apriete el botón y hable tranquila.<br>Cuando termine, espere un poquito.</div>
       </div>
 
       <form class="zona-texto" id="zonaTexto" hidden>
@@ -175,9 +220,6 @@
       <ul id="listaCarro"></ul>
       <p class="vacio" id="carroVacio">Todavía no hay nada. Pídale a la Caserita lo que necesite.</p>
       <div class="total"><span>Total</span><strong id="total">$0</strong></div>
-      <div class="acciones-carro">
-        <button class="btn-prim" id="btnTerminar">✅ Terminar pedido</button>
-      </div>
     </div>
 
     <div>
@@ -190,6 +232,32 @@
     </div>
   </aside>
 </main>
+
+<div class="barra-fija" id="barraFija">
+  <span class="resumen" id="resumenBarra">🧺 Su canasta está vacía</span>
+  <button class="btn-deshacer" id="btnDeshacer" hidden>↩ Deshacer</button>
+  <button class="btn-prim" id="btnTerminar">✅ Terminar pedido</button>
+</div>
+
+<dialog id="dlgAjustes" aria-labelledby="tituloAjustes">
+  <h2 id="tituloAjustes" tabindex="-1">⚙️ Ajustes</h2>
+  <div class="ajustes">
+    <button class="btn-ajuste" id="btnLetraMas">🔠 Letra más grande</button>
+    <button class="btn-ajuste" id="btnLetraMenos">🔡 Letra más chica</button>
+    <button class="btn-ajuste" id="btnLenta" aria-pressed="false">🐢 Hablar más lento</button>
+    <button class="btn-ajuste peligro" id="btnReiniciar">↺ Reiniciar demo (borra la canasta y el historial nuevo)</button>
+  </div>
+  <p><button class="btn-prim" id="cerrarAjustes">Listo</button></p>
+</dialog>
+
+<dialog id="dlgListo" class="listo" aria-labelledby="listoTitulo">
+  <div class="check" aria-hidden="true">✅</div>
+  <h2 id="listoTitulo" tabindex="-1">¡Listo, señora Rosa!</h2>
+  <p class="grande" id="listoLlega"></p>
+  <ul id="listoItems"></ul>
+  <p class="grande" id="listoTotal"></p>
+  <button class="btn-prim" id="cerrarListo">Volver a la tienda</button>
+</dialog>
 
 <dialog id="dlgHistorial" aria-labelledby="tituloHist">
   <h2 id="tituloHist" tabindex="-1">📋 Mis pedidos</h2>
@@ -235,7 +303,7 @@ const CATALOGO = [
   {id:'tomate', nombre:'Tomates', emoji:'🍅', cat:'Verduras', unidad:'kg', precio:1990, alias:['tomate','tomates','tomatito','tomatitos']},
   {id:'cebolla', nombre:'Cebollas (malla 1 kg)', emoji:'🧅', cat:'Verduras', unidad:'malla', precio:1490, alias:['cebolla','cebollas','cebollita','cebollitas']},
   {id:'zanahoria', nombre:'Zanahorias', emoji:'🥕', cat:'Verduras', unidad:'kg', precio:990, alias:['zanahoria','zanahorias']},
-  {id:'zapallo', nombre:'Zapallo', emoji:'🎃', cat:'Verduras', unidad:'kg', precio:990, alias:['zapallo','trozo de zapallo','zapallito']},
+  {id:'zapallo', nombre:'Zapallo', emoji:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="29" y="8" width="6" height="12" rx="2" fill="#4D7C0F"/><ellipse cx="32" cy="39" rx="28" ry="21" fill="#E8730C"/><ellipse cx="32" cy="39" rx="10" ry="21" fill="#F59E0B"/><path d="M15 23 Q7 39 15 55 M49 23 Q57 39 49 55" stroke="#C2410C" stroke-width="2.5" fill="none"/></svg>', cat:'Verduras', unidad:'kg', precio:990, alias:['zapallo','trozo de zapallo','zapallito']},
   {id:'choclo', nombre:'Choclos', emoji:'🌽', cat:'Verduras', unidad:'unidad', precio:600, alias:['choclo','choclos','choclito','choclitos']},
   {id:'poroto_verde', nombre:'Porotos verdes', emoji:'🫛', cat:'Verduras', unidad:'kg', precio:2990, alias:['porotos verdes','poroto verde','porotitos verdes']},
   {id:'lechuga', nombre:'Lechuga', emoji:'🥬', cat:'Verduras', unidad:'unidad', precio:990, alias:['lechuga','lechugas','lechuguita']},
@@ -652,7 +720,7 @@ async function pensar(texto){
 /* ---------- ESTADO + guardado en el navegador ---------- */
 const S = {
   carro: [], historial: [], habitual: [], conversacion: [],
-  esperandoConfirmacion: false, sustitutoPendiente: null, pedidoEnEspera: null, ultimoId: null, quesoPendiente: null,
+  esperandoConfirmacion: false, sustitutoPendiente: null, pedidoEnEspera: null, ultimoId: null, quesoPendiente: null, pila: [], ultimoDicho: '',
   modo: 'voz', lenta: false, fs: 20
 };
 function guardar(){
@@ -669,6 +737,9 @@ function cargar(){
 
 /* ---------- aplicar acciones del cerebro ---------- */
 function aplicar(acciones){
+  if (acciones.some(a => ['agregar','cantidad','quitar'].includes(a.tipo))){
+    S.pila.push(JSON.stringify(S.carro)); if (S.pila.length > 15) S.pila.shift();
+  }
   let agrego = false;
   for (const a of acciones){
     switch (a.tipo){
@@ -728,7 +799,9 @@ function cerrarPedido(items, total){
   S.habitual = calcularHabitual(S.historial);
   S.carro = []; S.pedidoEnEspera = null;
   notificarHija('✅ Mamá hizo su pedido', `${items.length} productos · ${clp(total)} · llega ${CONFIG.despacho}.`, 'ok');
+  S.pila = [];
   sonido('confirmar'); guardar(); pintarCarro();
+  if (typeof mostrarListo === 'function') mostrarListo(items, total);
 }
 </script>
 
@@ -740,7 +813,7 @@ const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognitio
 let rec = null, escuchando = false, temporizador = null, textoFinal = '', burbujaProvisoria = null;
 
 function escuchar(){
-  if (!Reconocimiento){ avisar('Este navegador no reconoce la voz. Use Google Chrome, o elija "Escribiendo" o "Con fotos".'); return; }
+  if (!Reconocimiento){ avisar('Este navegador no reconoce la voz. Use Google Chrome, o elija "Escribiendo".'); return; }
   speechSynthesis.cancel();
   rec = new Reconocimiento();
   rec.lang = 'es-CL'; rec.continuous = true; rec.interimResults = true;
@@ -755,7 +828,10 @@ function escuchar(){
     clearTimeout(temporizador);
     temporizador = setTimeout(dejarDeEscuchar, CONFIG.silencioMs); // espera la pausa de la persona
   };
-  rec.onerror = e => { if (e.error === 'not-allowed') avisar('Hay que darle permiso al micrófono (aparece arriba en Chrome).'); };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed') avisar('Hay que darle permiso al micrófono (aparece arriba en Chrome).');
+    if (e.error === 'no-speech') ponerEstado('listo', '🎤 No escuché nada. Apriete el botón de nuevo y hable.');
+  };
   rec.onend = () => {
     const t = textoFinal.trim();
     escuchando = false; actualizarMic(); quitarProvisorio();
@@ -765,6 +841,13 @@ function escuchar(){
   temporizador = setTimeout(dejarDeEscuchar, 8000); // si no dice nada en 8 s, se apaga
 }
 function dejarDeEscuchar(){ clearTimeout(temporizador); if (rec && escuchando) rec.stop(); }
+function actualizarMic(){
+  const b = $('#btnMic');
+  b.classList.toggle('escuchando', escuchando);
+  b.setAttribute('aria-label', escuchando ? 'Dejar de escuchar' : 'Apretar para hablar');
+  if (escuchando) ponerEstado('escuchando');
+  else if (!S.procesando) ponerEstado('listo');
+}
 function alternarMic(){ escuchando ? dejarDeEscuchar() : escuchar(); }
 
 /* ---------- 7. VOZ (la Caserita habla) ---------- */
@@ -782,7 +865,9 @@ function hablar(texto){
   const u = new SpeechSynthesisUtterance(texto.replace(/\$(\d[\d.]*)/g, (m, n) => n.replace(/\./g, '') + ' pesos'));
   u.lang = vozElegida ? vozElegida.lang : 'es-CL';
   if (vozElegida) u.voice = vozElegida;
-  u.rate = S.lenta ? 0.8 : 1;
+  u.rate = S.lenta ? 0.8 : 0.95;
+  u.onstart = () => ponerEstado('hablando');
+  u.onend = u.onerror = () => ponerEstado('listo');
   speechSynthesis.speak(u);
 }
 
@@ -814,28 +899,55 @@ function burbuja(quien, texto, clase){
   $('#conversacion').scrollTop = 1e6;
   return d;
 }
-function mostrarProvisorio(t){
-  if (!burbujaProvisoria){ burbujaProvisoria = burbuja('usuario', ''); burbujaProvisoria.classList.add('provisorio'); burbujaProvisoria.setAttribute('aria-hidden','true'); }
-  burbujaProvisoria.lastChild.textContent = t || '…';
+function mostrarUsted(t, provisorio){
+  const u = $('#usted'); u.hidden = !t;
+  u.innerHTML = provisorio ? 'Le estoy escuchando: <b></b>' : 'Usted dijo: <b></b>';
+  u.querySelector('b').textContent = '«' + t + '»';
 }
-function quitarProvisorio(){ if (burbujaProvisoria){ burbujaProvisoria.remove(); burbujaProvisoria = null; } }
+function mostrarProvisorio(t){ mostrarUsted(t || '…', true); }
+function quitarProvisorio(){}
+
+const ESTADOS = {
+  listo: () => S.modo === 'voz' ? '🎤 Apriete el botón naranjo para hablar' : '⌨️ Escriba lo que necesita y apriete Enviar',
+  escuchando: () => '🔴 La estoy escuchando… hable ahora',
+  pensando: () => '⏳ Un momentito…',
+  hablando: () => '🔊 La Caserita está hablando'
+};
+function ponerEstado(tipo, texto){
+  const e = document.getElementById('estado'); if (!e) return;
+  e.dataset.estado = tipo; e.textContent = texto || ESTADOS[tipo]();
+}
+function mostrarUltimo(texto, clase){
+  $('#ultimoTexto').textContent = texto;
+  $('#ultimo').classList.toggle('alerta', clase === 'alerta');
+  S.ultimoDicho = texto;
+}
+function repetir(){ if (S.ultimoDicho){ hablar(S.ultimoDicho); } }
 
 function decir(texto, clase){
   if (!texto) return;
   burbuja('caserita', texto, clase);
   S.conversacion.push({rol:'caserita', texto});
+  mostrarUltimo(texto, clase);
   hablar(texto);
 }
 
 async function procesar(texto){
   texto = (texto || '').trim();
   if (!texto) return;
+  mostrarUsted(texto, false);
+  // "¿Qué dijo?" / "repita" -> vuelve a decir lo último, sin pasar por el cerebro
+  if (/^ (repita|repitame|repite|repitalo|que dijo|que me dijo|no (le )?escuche|otra vez|de nuevo|como dijo)/.test(normalizar(texto))){ repetir(); return; }
   burbuja('usuario', texto);
   S.conversacion.push({rol:'usuario', texto});
-  const r = await pensar(texto);
+  S.procesando = true; ponerEstado('pensando');
+  let r;
+  try { r = await pensar(texto); } finally { S.procesando = false; }
   const fraude = r.acciones.some(a => a.tipo === 'alerta_fraude');
   if (r.decir) decir(r.decir, fraude ? 'alerta' : '');
+  else ponerEstado('listo');
   aplicar(r.acciones);
+  if (!('speechSynthesis' in window)) ponerEstado('listo');
 }
 
 function pintarCarro(){
@@ -846,10 +958,10 @@ function pintarCarro(){
     li.className = 'item' + (it.nuevo ? ' nuevo' : '');
     li.innerHTML = `<span class="emoji" aria-hidden="true">${p.emoji}</span>
       <span class="info"><span class="nombre"></span><br><span class="detalle"></span></span>
-      <span class="valor">${clp(p.precio * it.cantidad)}</span>
-      <button aria-label="Quitar ${p.nombre}">✕</button>`;
+      <button aria-label="Quitar ${p.nombre}">Quitar</button>`;
     li.querySelector('.nombre').textContent = p.nombre;
-    li.querySelector('.detalle').textContent = cantidadTexto(p, it.cantidad) + (it.nota ? ' · ' + it.nota : '');
+    li.querySelector('.detalle').innerHTML = '';
+    li.querySelector('.detalle').append(cantidadTexto(p, it.cantidad) + ' · ', Object.assign(document.createElement('b'), {textContent: clp(p.precio * it.cantidad)}), it.nota ? ' · ' + it.nota : '');
     li.querySelector('button').onclick = () => { aplicar([{tipo:'quitar', id:it.id}]); decir(`Le saqué ${nombreVoz(p)}.`); };
     ul.appendChild(li);
     delete it.nuevo;
@@ -857,6 +969,26 @@ function pintarCarro(){
   $('#carroVacio').hidden = S.carro.length > 0;
   if (document.getElementById('grilla')) pintarFacil();
   $('#total').textContent = clp(totalDe(S.carro));
+  const n = S.carro.length;
+  $('#resumenBarra').innerHTML = n ? `🧺 ${n} ${n === 1 ? 'producto' : 'productos'} · <strong>${clp(totalDe(S.carro))}</strong>` : '🧺 Su canasta está vacía';
+  $('#btnDeshacer').hidden = !S.pila.length;
+}
+
+function deshacer(){
+  if (!S.pila.length) return;
+  S.carro = JSON.parse(S.pila.pop());
+  S.esperandoConfirmacion = false;
+  guardar(); pintarCarro();
+  decir('Listo, dejé la canasta como estaba antes.');
+}
+
+function mostrarListo(items, total){
+  $('#listoTitulo').textContent = `¡Listo, ${PERFIL.trato}!`;
+  $('#listoLlega').textContent = `🚚 Su pedido llega ${CONFIG.despacho}.`;
+  const ul = $('#listoItems'); ul.innerHTML = '';
+  items.forEach(i => { const li = document.createElement('li'); li.textContent = `${PROD[i.id].nombre}: ${cantidadTexto(PROD[i.id], i.cantidad)}`; ul.appendChild(li); });
+  $('#listoTotal').textContent = `💵 Total ${clp(total)}, paga ${CONFIG.pago}.`;
+  $('#dlgListo').showModal(); $('#listoTitulo').focus();
 }
 
 function notificarHija(titulo, texto, tipo, conBotones){
@@ -891,11 +1023,14 @@ function cambiarModo(m){
   $('#zonaVoz').hidden = m !== 'voz';
   $('#zonaTexto').hidden = m !== 'texto';
   if (m === 'texto') $('#entrada').focus();
+  ponerEstado('listo');
   guardar();
 }
 
 let catActual = 'Verduras', busqueda = '';
-function precioTexto(p){ return `${clp(p.precio)} / ${UNIDADES[p.unidad][0]}`; }
+const ARTICULO = {kg:'el kilo', unidad:'la unidad', malla:'la malla', atado:'el atado', cabeza:'la cabeza', bandeja:'la bandeja',
+  litro:'el litro', docena:'la docena', paquete:'el paquete', caja:'la caja', frasco:'el frasco'};
+function precioTexto(p){ return `${clp(p.precio)} ${ARTICULO[p.unidad]}`; }
 function pasoDe(p){ return p.unidad === 'kg' ? 0.5 : 1; }
 
 function pintarFacil(){
@@ -970,6 +1105,7 @@ function saludoInicial(){
   else msg += '¿Qué necesita hoy? Me puede decir "lo de siempre" o pedirme las cosas una por una.';
   burbuja('caserita', msg);
   S.conversacion.push({rol:'caserita', texto: msg});
+  mostrarUltimo(msg);
   window._saludoPendiente = msg; // se dice en voz alta con la primera interacción (Chrome bloquea el audio antes)
 }
 
@@ -980,14 +1116,14 @@ function aplicarAjustes(){
 
 /* ---------- arranque ---------- */
 cargar(); if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) S.modo = 'texto'; aplicarAjustes(); pintarCarro(); pintarFacil(); cambiarModo(S.modo); saludoInicial();
-if (!Reconocimiento) avisar('Para hablarle a la Caserita use Google Chrome. Igual puede escribir o elegir con fotos.');
+if (!Reconocimiento) avisar('Para hablarle a la Caserita use Google Chrome. Igual puede escribirle.');
 
 $('#btnMic').onclick = () => {
   if (window._saludoPendiente){ hablar(window._saludoPendiente); window._saludoPendiente = null; return; }
   alternarMic();
 };
 document.addEventListener('keydown', e => {
-  if (e.code === 'Space' && S.modo === 'voz' && !['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName) && !$('#dlgHistorial').open){
+  if (e.code === 'Space' && S.modo === 'voz' && !['INPUT','TEXTAREA','BUTTON','SUMMARY'].includes(document.activeElement.tagName) && !document.querySelector('dialog[open]')){
     e.preventDefault(); $('#btnMic').click();
   }
 });
@@ -995,10 +1131,15 @@ document.querySelectorAll('.modo').forEach(b => b.onclick = () => cambiarModo(b.
 $('#zonaTexto').onsubmit = e => { e.preventDefault(); const v = $('#entrada').value; $('#entrada').value = ''; procesar(v); };
 $('#btnTerminar').onclick = () => procesar('eso es todo');
 $('#btnHistorial').onclick = abrirHistorial;
+$('#btnAjustes').onclick = () => { $('#dlgAjustes').showModal(); $('#tituloAjustes').focus(); };
+$('#cerrarAjustes').onclick = () => $('#dlgAjustes').close();
+$('#cerrarListo').onclick = () => { $('#dlgListo').close(); window.scrollTo({top:0}); };
+$('#btnRepetir').onclick = repetir;
+$('#btnDeshacer').onclick = deshacer;
 $('#buscador').oninput = e => { busqueda = e.target.value; pintarFacil(); };
 $('#cerrarHist').onclick = () => $('#dlgHistorial').close();
 $('#btnLenta').onclick = () => { S.lenta = !S.lenta; aplicarAjustes(); guardar(); decir(S.lenta ? 'Ya, le hablo más lentito.' : 'Ya, le hablo a velocidad normal.'); };
-$('#btnLetraMas').onclick = () => { S.fs = Math.min(30, S.fs + 2); aplicarAjustes(); guardar(); };
+$('#btnLetraMas').onclick = () => { S.fs = Math.min(32, S.fs + 2); aplicarAjustes(); guardar(); };
 $('#btnLetraMenos').onclick = () => { S.fs = Math.max(16, S.fs - 2); aplicarAjustes(); guardar(); };
 $('#btnReiniciar').onclick = () => {
   if (!confirmarReinicio()) return;
