@@ -31,6 +31,10 @@ Prototipo para la Hackathon Tertulias 2026 (eje: personas mayores).
   - Botones **"Quitar"** con texto en la canasta (en vez de ✕).
   - **Pantalla final** grande al confirmar: qué llega, cuándo y cuánto paga.
   - **⚙️ Ajustes** guarda lo que no es del día a día: letra más grande o más chica, hablar más lento y reiniciar demo.
+  - **En el celular** el micrófono va en la barra de abajo, siempre a mano, y la barra se acomoda en dos filas en pantallas chicas.
+  - **Bienvenida la primera vez** (o después de "Reiniciar demo"): explica cómo se usa en 3 pasos y **pide permiso** para guardar las compras y para avisar a la hija (lineamiento 05: datos personales y consentimiento). Se puede cambiar en ⚙️ Ajustes. Si dice que no, la Caserita no guarda historial ni manda avisos.
+  - El celular de Carolina explica para qué sirve mientras no hay avisos.
+  - **Auditoría automática WCAG 2 AA (axe-core): 0 errores.**
   - Precios escritos en simple ("$1.290 el kilo"), sin animaciones si el celular tiene activado "reducir movimiento", y todo usable con teclado (barra espaciadora = micrófono).
 - **Historial:** "📋 Mis pedidos" muestra los pedidos y lo que la Caserita aprendió.
 - **⚙️ Ajustes → Reiniciar demo** antes de presentar, para dejar todo limpio.
