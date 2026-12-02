@@ -1,0 +1,358 @@
+[
+  {
+    "frase": "me das unas papitas",
+    "esperado": "papa"
+  },
+  {
+    "frase": "tomatitos pa' la ensalada",
+    "esperado": "tomate"
+  },
+  {
+    "frase": "pásame unas paltitas",
+    "esperado": "palta"
+  },
+  {
+    "frase": "cebollitas nomás po",
+    "esperado": "cebolla"
+  },
+  {
+    "frase": "dos choclitos",
+    "esperado": "choclo"
+  },
+  {
+    "frase": "una lechuguita bien verde",
+    "esperado": "lechuga"
+  },
+  {
+    "frase": "unos platanitos",
+    "esperado": "platano"
+  },
+  {
+    "frase": "manzanitas rojas",
+    "esperado": "manzana"
+  },
+  {
+    "frase": "quiero arrocito",
+    "esperado": "arroz"
+  },
+  {
+    "frase": "un cafecito",
+    "esperado": "cafe"
+  },
+  {
+    "frase": "lechita",
+    "esperado": "leche"
+  },
+  {
+    "frase": "huevitos",
+    "esperado": "huevos"
+  },
+  {
+    "frase": "fideítos",
+    "esperado": "tallarines"
+  },
+  {
+    "frase": "tecito",
+    "esperado": "te"
+  },
+  {
+    "frase": "porotitos verdes",
+    "esperado": "poroto_verde"
+  },
+  {
+    "frase": "pa' la once quiero un pan batido",
+    "esperado": "marraqueta"
+  },
+  {
+    "frase": "medio kilo e' papas",
+    "esperado": "papa"
+  },
+  {
+    "frase": "una luca de cebollas",
+    "esperado": "cebolla"
+  },
+  {
+    "frase": "la mitá de tomates",
+    "esperado": "tomate"
+  },
+  {
+    "frase": "dame un pan francés",
+    "esperado": "marraqueta"
+  },
+  {
+    "frase": "me llevo un aguacate",
+    "esperado": "palta"
+  },
+  {
+    "frase": "me falta fideos",
+    "esperado": "tallarines"
+  },
+  {
+    "frase": "un kilo e' tomates",
+    "esperado": "tomate"
+  },
+  {
+    "frase": "unas zanahorias pa' la casa",
+    "esperado": "zanahoria"
+  },
+  {
+    "frase": "una luca de huevos",
+    "esperado": "huevos"
+  },
+  {
+    "frase": "bananas",
+    "esperado": "platano"
+  },
+  {
+    "frase": "docena de huevos",
+    "esperado": "huevos"
+  },
+  {
+    "frase": "una cabeza de ajo",
+    "esperado": "ajo"
+  },
+  {
+    "frase": "bolsitas de té",
+    "esperado": "te"
+  },
+  {
+    "frase": "una caja de té",
+    "esperado": "te"
+  },
+  {
+    "frase": "leche sin lactosa",
+    "esperado": "leche_sl"
+  },
+  {
+    "frase": "frutillas",
+    "esperado": "frutilla"
+  },
+  {
+    "frase": "pan frances",
+    "esperado": "marraqueta"
+  },
+  {
+    "frase": "porotos verdes",
+    "esperado": "poroto_verde"
+  },
+  {
+    "frase": "quiero una marraketa",
+    "esperado": "marraqueta"
+  },
+  {
+    "frase": "una ayuya",
+    "esperado": "hallulla"
+  },
+  {
+    "frase": "una allulla",
+    "esperado": "hallulla"
+  },
+  {
+    "frase": "un sapallo chico",
+    "esperado": "zapallo"
+  },
+  {
+    "frase": "dos chocio",
+    "esperado": "choclo"
+  },
+  {
+    "frase": "pimenton rojo",
+    "esperado": "pimenton"
+  },
+  {
+    "frase": "tayarines",
+    "esperado": "tallarines"
+  },
+  {
+    "frase": "un queso mantecozo en trozo",
+    "esperado": "queso_mantecoso_trozo"
+  },
+  {
+    "frase": "una sanahoria",
+    "esperado": "zanahoria"
+  },
+  {
+    "frase": "frutiya",
+    "esperado": "frutilla"
+  },
+  {
+    "frase": "le chuga",
+    "esperado": "lechuga"
+  },
+  {
+    "frase": "aseite",
+    "esperado": "aceite"
+  },
+  {
+    "frase": "asúcar",
+    "esperado": "azucar"
+  },
+  {
+    "frase": "tomates frescos",
+    "esperado": "tomate"
+  },
+  {
+    "frase": "te pido unas paltas",
+    "esperado": "palta"
+  },
+  {
+    "frase": "te encargo un kilo de manzanas",
+    "esperado": "manzana"
+  },
+  {
+    "frase": "¿me das unos tomates frescos?",
+    "esperado": "tomate"
+  },
+  {
+    "frase": "te quería pedir arroz",
+    "esperado": "arroz"
+  },
+  {
+    "frase": "te pido tallarines",
+    "esperado": "tallarines"
+  },
+  {
+    "frase": "cilantro",
+    "esperado": "cilantro"
+  },
+  {
+    "frase": "culantro",
+    "esperado": "cilantro"
+  },
+  {
+    "frase": "un atadito de culantro",
+    "esperado": "cilantro"
+  },
+  {
+    "frase": "me das cilantro fresco",
+    "esperado": "cilantro"
+  },
+  {
+    "frase": "queso gauda laminado",
+    "esperado": "queso_gauda_lam"
+  },
+  {
+    "frase": "gauda en láminas",
+    "esperado": "queso_gauda_lam"
+  },
+  {
+    "frase": "queso gauda en trozo",
+    "esperado": "queso_gauda_trozo"
+  },
+  {
+    "frase": "gauda en pedazo",
+    "esperado": "queso_gauda_trozo"
+  },
+  {
+    "frase": "queso mantecoso laminado",
+    "esperado": "queso_mantecoso_lam"
+  },
+  {
+    "frase": "mantecoso en trozo",
+    "esperado": "queso_mantecoso_trozo"
+  },
+  {
+    "frase": "chanco laminado",
+    "esperado": "queso_chanco_lam"
+  },
+  {
+    "frase": "chanco en trozo",
+    "esperado": "queso_chanco_trozo"
+  },
+  {
+    "frase": "queso de cabra",
+    "esperado": "queso_cabra"
+  },
+  {
+    "frase": "quesito de cabra",
+    "esperado": "queso_cabra"
+  },
+  {
+    "frase": "queso fresco",
+    "esperado": "queso_fresco"
+  },
+  {
+    "frase": "quesito fresco",
+    "esperado": "queso_fresco"
+  },
+  {
+    "frase": "queso",
+    "esperado": "ACLARAR:queso"
+  },
+  {
+    "frase": "quiero queso",
+    "esperado": "ACLARAR:queso"
+  },
+  {
+    "frase": "queso gauda",
+    "esperado": "ACLARAR:queso_formato"
+  },
+  {
+    "frase": "un kilo de queso mantecoso",
+    "esperado": "ACLARAR:queso_formato"
+  },
+  {
+    "frase": "pan",
+    "esperado": "ACLARAR:pan"
+  },
+  {
+    "frase": "panes",
+    "esperado": "ACLARAR:pan"
+  },
+  {
+    "frase": "pancito",
+    "esperado": "ACLARAR:pan"
+  },
+  {
+    "frase": "dos kilos de papas",
+    "esperado": "papa"
+  },
+  {
+    "frase": "medio kilo de queso gauda en trozo",
+    "esperado": "queso_gauda_trozo"
+  },
+  {
+    "frase": "tres paltitas maduritas pa' hoy",
+    "esperado": "palta"
+  },
+  {
+    "frase": "un litro de leche",
+    "esperado": "leche"
+  },
+  {
+    "frase": "dos paquetes de tallarines",
+    "esperado": "tallarines"
+  },
+  {
+    "frase": "una docena de huevos",
+    "esperado": "huevos"
+  },
+  {
+    "frase": "dame 2 panes",
+    "esperado": "ACLARAR:pan"
+  },
+  {
+    "frase": "un paquete de mantequilla",
+    "esperado": "mantequilla"
+  },
+  {
+    "frase": "medio kilo de manzanas",
+    "esperado": "manzana"
+  },
+  {
+    "frase": "cinco limones",
+    "esperado": "limon"
+  },
+  {
+    "frase": "un atado de perejil",
+    "esperado": "perejil"
+  },
+  {
+    "frase": "naranjas para el jugo",
+    "esperado": "naranja"
+  },
+  {
+    "frase": "necesito sal",
+    "esperado": "sal"
+  }
+]

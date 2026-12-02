@@ -1,0 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+sentence-transformers
+numpy
+rapidfuzz
+openai
+python-dotenv
+fastapi
+uvicorn[standard]
+python-multipart
+faster-whisper
+jiwer
+pytest

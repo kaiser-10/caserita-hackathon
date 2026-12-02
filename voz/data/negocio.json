@@ -1,0 +1,154 @@
+{
+  "tienda": "Caserita",
+  "moneda": "CLP",
+  "aclaraciones": {
+    "queso": {
+      "disparadores": [
+        "queso",
+        "quesito"
+      ],
+      "preguntar": "¿Qué queso quiere? Tengo gauda, mantecoso, chanco, de cabra o fresco.",
+      "opciones": [
+        "gauda",
+        "mantecoso",
+        "chanco",
+        "cabra",
+        "fresco"
+      ]
+    },
+    "queso_formato": {
+      "aplica_a": [
+        "gauda",
+        "mantecoso",
+        "chanco"
+      ],
+      "preguntar": "¿Lo quiere laminado o en trozo?",
+      "nota": "El trozo va por kilo; si no dice cantidad, proponer un cuarto (0.25 kg) y confirmar."
+    },
+    "pan": {
+      "disparadores": [
+        "pan",
+        "pancito",
+        "panes"
+      ],
+      "preguntar": "¿Qué pan quiere, marraqueta o hallulla?",
+      "nota": "Si el cliente ya dijo 'pan batido' o 'pan francés' es marraqueta, no preguntar."
+    }
+  },
+  "trampas": [
+    "'tomates frescos' NO es queso fresco",
+    "'te' suelto es pronombre, no té"
+  ],
+  "lo_de_siempre": {
+    "cliente": "rosa",
+    "items": [
+      {
+        "id": "marraqueta",
+        "cantidad": 0.5,
+        "frecuencia": 1.0
+      },
+      {
+        "id": "leche",
+        "cantidad": 2,
+        "frecuencia": 1.0
+      },
+      {
+        "id": "tomate",
+        "cantidad": 1,
+        "frecuencia": 1.0
+      },
+      {
+        "id": "platano",
+        "cantidad": 1,
+        "frecuencia": 1.0
+      },
+      {
+        "id": "palta",
+        "cantidad": 0.5,
+        "frecuencia": 0.88
+      },
+      {
+        "id": "te",
+        "cantidad": 1,
+        "frecuencia": 0.88
+      }
+    ]
+  },
+  "recetas": {
+    "cazuela": {
+      "items": [
+        {
+          "id": "zapallo",
+          "cantidad": 0.5
+        },
+        {
+          "id": "choclo",
+          "cantidad": 2
+        },
+        {
+          "id": "poroto_verde",
+          "cantidad": 0.5
+        },
+        {
+          "id": "zanahoria",
+          "cantidad": 0.5
+        },
+        {
+          "id": "papa",
+          "cantidad": 1
+        }
+      ],
+      "pregunta_final": "¿La carne ya la tiene?"
+    },
+    "ensalada": {
+      "items": [
+        {
+          "id": "tomate",
+          "cantidad": 1
+        },
+        {
+          "id": "cebolla",
+          "cantidad": 1
+        },
+        {
+          "id": "lechuga",
+          "cantidad": 1
+        }
+      ],
+      "pregunta_final": "¿Le agrego un limón también?"
+    }
+  },
+  "glosario": {
+    "pa'": "para",
+    "e'": "de",
+    "luca": "mil pesos",
+    "la mitá": "medio",
+    "lo mesmo": "lo mismo",
+    "culantro": "cilantro",
+    "aguacate": "palta",
+    "fideos": "tallarines",
+    "pan batido": "marraqueta",
+    "pan francés": "marraqueta"
+  },
+  "madurez": {
+    "poco_maduras": [
+      "no tan maduras",
+      "pa' mañana",
+      "para mañana"
+    ],
+    "maduras": [
+      "maduritas",
+      "pa' hoy",
+      "para hoy"
+    ]
+  },
+  "cliente_demo": {
+    "id": "rosa",
+    "nombre": "señora Rosa",
+    "contacto_copia": "Carolina (hija)",
+    "pago": "efectivo al recibir",
+    "despacho": "mañana entre 10 y 12",
+    "monto_requiere_aprobacion": 40000,
+    "aprobador": "Carolina (hija)"
+  }
+}

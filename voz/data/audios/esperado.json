@@ -1,0 +1,125 @@
+[
+  {
+    "archivo": "martin_01.wav",
+    "texto": "Hola, quiero lo de siempre no más",
+    "producto_esperado": "lo_de_siempre",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_02.wav",
+    "texto": "Quiero unas paltitas maduritas pa' hoy",
+    "producto_esperado": "palta",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_03.wav",
+    "texto": "Deme medio kilo de pan batido",
+    "producto_esperado": "marraqueta",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_04.wav",
+    "texto": "Dame dos de pan",
+    "producto_esperado": "ACLARAR:pan",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_05.wav",
+    "texto": "Y un quesito",
+    "producto_esperado": "ACLARAR:queso",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_06.wav",
+    "texto": "Un cuarto de queso mantecoso en trozo",
+    "producto_esperado": "queso_mantecoso_trozo",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_07.wav",
+    "texto": "Queso gauda laminado, un paquete",
+    "producto_esperado": "queso_gauda_lam",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_08.wav",
+    "texto": "Quiero hacer una cazuela",
+    "producto_esperado": "receta:cazuela",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_09.wav",
+    "texto": "¿Tiene culantro?",
+    "producto_esperado": "cilantro",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_10.wav",
+    "texto": "Un litro de leche y una docena de huevos",
+    "producto_esperado": [
+      "leche",
+      "huevos"
+    ],
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_11.wav",
+    "texto": "Una cajita de tecito",
+    "producto_esperado": "te",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_12.wav",
+    "texto": "Unos fideos, dos paquetes",
+    "producto_esperado": "tallarines",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_13.wav",
+    "texto": "Tres choclitos",
+    "producto_esperado": "choclo",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_14.wav",
+    "texto": "Un kilo de tomates no tan maduros pa' mañana",
+    "producto_esperado": "tomate",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_15.wav",
+    "texto": "Sáqueme las papas",
+    "producto_esperado": "papa",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_16.wav",
+    "texto": "¿Cuánto llevo?",
+    "producto_esperado": null,
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_17.wav",
+    "texto": "Sí, agréguelo",
+    "producto_esperado": null,
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_18.wav",
+    "texto": "No, eso no",
+    "producto_esperado": null,
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_19.wav",
+    "texto": "Leche sin lactosa, dos litros",
+    "producto_esperado": "leche_sl",
+    "voz": "martin"
+  },
+  {
+    "archivo": "martin_20.wav",
+    "texto": "Ya, eso sería todo",
+    "producto_esperado": null,
+    "voz": "martin"
+  }
+]

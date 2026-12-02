@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caserita - prueba</title>
+<style>
+body{font-family:system-ui,sans-serif;font-size:24px;background:#fff;color:#000;margin:0;padding:16px;max-width:760px;margin:auto}
+h1{font-size:30px;margin:4px 0}
+#hablar{width:200px;height:200px;border-radius:50%;border:6px solid #000;background:#ffd400;color:#000;font-size:26px;font-weight:bold;display:block;margin:16px auto;touch-action:none;user-select:none}
+#hablar.grab{background:#d00;color:#fff}
+.fila{display:flex;gap:8px;margin:12px 0}
+input{flex:1;font-size:24px;padding:10px;border:3px solid #000;border-radius:8px}
+button.b{font-size:24px;padding:10px 18px;border:3px solid #000;border-radius:8px;background:#eee;color:#000}
+.caja{border:2px solid #000;border-radius:8px;padding:10px;margin:12px 0}
+.dijo{color:#444}.resp{font-weight:bold}
+li{margin:4px 0}.sin{color:#b00;font-weight:bold}
+#ms,#esp{font-size:20px;color:#333}
+</style></head><body>
+<h1>Caserita</h1>
+<button id="hablar">Mantener para hablar</button>
+<div class="fila"><input id="txt" placeholder="Escriba aquí" autocomplete="off"><button class="b" id="env">Enviar</button><button class="b" id="rst">Reiniciar</button></div>
+<div class="caja"><div id="dijo" class="dijo"></div><div id="resp" class="resp"></div><div id="esp"></div></div>
+<div class="caja"><b>Productos</b><ul id="prods"></ul></div>
+<div class="caja"><b>Carro</b><ul id="carro"></ul><div id="total"></div></div>
+<div id="ms"></div>
+<script>
+const B=location.origin;
+let sid;try{sid=sessionStorage.getItem('sid')}catch(e){}
+if(!sid){sid='s'+Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('sid',sid)}catch(e){}}
+let carro=[];
+const $=id=>document.getElementById(id);
+const peso=n=>'$'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function li(t,cls){const l=document.createElement('li');l.textContent=t;if(cls)l.className=cls;return l}
+function hablarVoz(t){try{if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();
+ const v=vs.find(v=>v.lang==='es-CL')||vs.find(v=>(v.lang||'').toLowerCase().startsWith('es'));if(v){u.voice=v;u.lang=v.lang}else u.lang='es-CL';u.rate=0.95;speechSynthesis.speak(u)}catch(e){}}
+function pintar(r){
+ $('dijo').textContent=r.transcripcion?'Usted dijo: '+r.transcripcion:'';
+ $('resp').textContent='Caserita: '+r.respuesta_texto;
+ $('esp').textContent=r.esperando?'Esperando: '+r.esperando:'';
+ const p=$('prods');p.replaceChildren();
+ (r.productos_mostrar||[]).forEach(x=>{p.appendChild(li(`${x.nombre} - ${peso(x.precio)} por ${x.unidad||x.unidad_venta||''}`+(x.stock===false||x.sin_stock?' - sin stock':''),(x.stock===false||x.sin_stock)?'sin':''))});
+ const c=$('carro');c.replaceChildren();const items=(r.carro&&r.carro.items)||[];
+ items.forEach(i=>c.appendChild(li(`${i.cantidad} ${i.unidad||''} ${i.nombre||i.id}`+(i.subtotal!=null?' = '+peso(i.subtotal):''))));
+ $('total').textContent='Total: '+peso((r.carro&&r.carro.total)||0);
+ carro=items.map(i=>({id:i.id,cantidad:i.cantidad,nota:i.nota??null}));
+ const m=r.ms||{};$('ms').textContent=`ASR ${m.asr} ms | agente ${m.agente} ms | total ${m.total} ms`;
+ hablarVoz(r.respuesta_texto);
+}
+async function enviar(url,opts){
+ try{const rs=await fetch(B+url,opts);const j=await rs.json();
+  if(!rs.ok){$('resp').textContent='Error: '+(j.error||rs.status);return}pintar(j)}
+ catch(e){$('resp').textContent='Error de conexión'}
+}
+function enviarTexto(){const t=$('txt').value.trim();if(!t)return;$('txt').value='';
+ enviar('/text/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid,texto:t,carro})})}
+$('env').onclick=enviarTexto;
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter')enviarTexto()});
+$('rst').onclick=async()=>{try{await fetch(B+'/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sid})})}catch(e){}
+ carro=[];['dijo','resp','esp','total','ms'].forEach(i=>$(i).textContent='');$('prods').replaceChildren();$('carro').replaceChildren()};
+let rec=null,chunks=[],stream=null,grabando=false;
+async function empezar(){if(grabando)return;grabando=true;
+ try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:true});
+  if(!grabando)return;
+  chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});if(blob.size<1000)return;
+   const fd=new FormData();fd.append('audio',blob,'turno.webm');fd.append('session_id',sid);fd.append('carro',JSON.stringify(carro));
+   $('resp').textContent='Escuchando...';enviar('/voice/turn',{method:'POST',body:fd})};
+  rec.start();$('hablar').classList.add('grab')}catch(e){grabando=false;$('resp').textContent='No pude usar el micrófono'}}
+function parar(){if(!grabando)return;grabando=false;$('hablar').classList.remove('grab');if(rec&&rec.state==='recording')rec.stop()}
+const h=$('hablar');h.addEventListener('pointerdown',e=>{e.preventDefault();empezar()});
+h.addEventListener('pointerup',parar);h.addEventListener('pointerleave',parar);h.addEventListener('pointercancel',parar);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement!==$('txt')&&!e.repeat){e.preventDefault();empezar()}});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&document.activeElement!==$('txt')){e.preventDefault();parar()}});
+</script></body></html>

@@ -358,8 +358,24 @@
    ===================================================================== */
 
 /* ---------- 1. CONFIG ---------- */
+// Servicio de voz: ?api=https://... en la URL lo activa y queda guardado en este navegador (?api=no lo borra).
+// En localhost se usa http://localhost:8008 por defecto. En la página publicada, sin ?api, se usa el modo demo.
+function urlServicioVoz(){
+  const clave = 'caserita-api-voz';
+  const q = new URLSearchParams(location.search).get('api');
+  try {
+    if (q === 'no' || q === '') { localStorage.removeItem(clave); return ''; }
+    if (q) { localStorage.setItem(clave, q); return q; }
+    const guardada = localStorage.getItem(clave);
+    if (guardada) return guardada;
+  } catch(e){ if (q && q !== 'no') return q; }
+  return ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:8008' : '';
+}
 const CONFIG = {
-  cerebro: 'demo',          // 'demo' (sin internet) o 'ia' (cuando conecten cerebroIA)
+  cerebro: 'ia',            // 'demo' (sin internet) o 'ia' (servicio de voz en voz/, ver voz/CONTRATO_API.md)
+  // URL del servicio de voz (ver urlServicioVoz más abajo). Vacía = solo modo demo.
+  apiVoz: urlServicioVoz(),
+  iaTimeoutMs: 12000,       // si la IA no responde en este tiempo, contesta el modo demo
   limiteAprobacion: 40000,  // pedidos sobre este monto los aprueba la hija
   silencioMs: 2500,         // cuánto silencio esperar antes de cortar el micrófono
   despacho: 'mañana entre 10 y 12',
@@ -815,13 +831,42 @@ Acciones válidas: {"tipo":"agregar","id","cantidad","nota"?} {"tipo":"quitar","
 Si pregunta qué tienes de algo, usa mostrar_categoria; si pregunta un precio o si tienes un producto, responde y usa mostrar_producto sin agregarlo.`;
 }
 
+// Id de sesión del servicio de voz: uno nuevo en cada carga de página, así "Reiniciar demo" (que recarga)
+// también empieza una conversación limpia en el servicio. La canasta igual se sincroniza desde esta página.
+const sesionIA = 'web-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+function idSesionIA(){ return sesionIA; }
+
+// Acciones del servicio que esta página sabe aplicar (ver aplicar()).
+const ACCIONES_WEB = new Set(['agregar','cantidad','quitar','mostrar_categoria','mostrar_producto','confirmar','alerta_fraude']);
+
 async function cerebroIA(texto, estado){
-  // EJEMPLO de lo que hay que completar:
-  // const resp = await fetch('URL_DE_LA_API', { method:'POST', headers:{...}, body: JSON.stringify({
-  //   sistema: construirPrompt(estado), mensajes: estado.conversacion.concat([{rol:'usuario', texto}]) }) });
-  // const datos = await resp.json();
-  // return JSON.parse(TEXTO_DE_LA_RESPUESTA);
-  throw new Error('IA todavía no conectada');
+  if (!CONFIG.apiVoz) throw new Error('sin servicio de voz configurado');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), CONFIG.iaTimeoutMs);
+  try {
+    const resp = await fetch(CONFIG.apiVoz.replace(/\/$/, '') + '/text/turn', {
+      method: 'POST', signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: idSesionIA(),
+        texto,
+        // La canasta de la página es la fuente de verdad (la señora puede quitar cosas con ✕ o Deshacer).
+        carro: estado.carro.map(({id, cantidad, nota}) => ({id, cantidad, nota: nota || null}))
+      })
+    });
+    if (!resp.ok) throw new Error('servicio de voz respondió ' + resp.status);
+    const r = await resp.json();
+    const acciones = (r.acciones || []).filter(a => a && ACCIONES_WEB.has(a.tipo));
+    // Si solo preguntó por un producto (sin tocar la canasta), se lo mostramos en pantalla.
+    const tocaCanasta = acciones.some(a => ['agregar','cantidad','quitar'].includes(a.tipo));
+    const prod = (r.productos_mostrar || [])[0];
+    if (!tocaCanasta && prod && PROD[prod.id]) acciones.push({tipo:'mostrar_producto', id: prod.id});
+    // Al confirmar, confirmarPedido() de esta página ya habla y avisa a la hija: no repetir.
+    const decir = acciones.some(a => a.tipo === 'confirmar') ? '' : (r.respuesta_texto || '');
+    return { decir, acciones };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function pensar(texto){

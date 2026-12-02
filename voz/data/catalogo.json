@@ -1,0 +1,721 @@
+[
+  {
+    "id": "papa",
+    "nombre": "Papas",
+    "categoria": "Verduras",
+    "unidad_venta": "kg",
+    "precio": 1290,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "papa",
+      "papas",
+      "papita",
+      "papitas"
+    ],
+    "peso_aprox_unidad_kg": 0.2
+  },
+  {
+    "id": "tomate",
+    "nombre": "Tomates",
+    "categoria": "Verduras",
+    "unidad_venta": "kg",
+    "precio": 1990,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "tomate",
+      "tomates",
+      "tomatito",
+      "tomatitos"
+    ],
+    "peso_aprox_unidad_kg": 0.15
+  },
+  {
+    "id": "cebolla",
+    "nombre": "Cebollas (malla 1 kg)",
+    "categoria": "Verduras",
+    "unidad_venta": "malla",
+    "precio": 1490,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      3
+    ],
+    "stock": true,
+    "sinonimos": [
+      "cebolla",
+      "cebollas",
+      "cebollita",
+      "cebollitas"
+    ]
+  },
+  {
+    "id": "zanahoria",
+    "nombre": "Zanahorias",
+    "categoria": "Verduras",
+    "unidad_venta": "kg",
+    "precio": 990,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "zanahoria",
+      "zanahorias"
+    ],
+    "peso_aprox_unidad_kg": 0.1
+  },
+  {
+    "id": "zapallo",
+    "nombre": "Zapallo",
+    "categoria": "Verduras",
+    "unidad_venta": "kg",
+    "precio": 990,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "zapallo",
+      "trozo de zapallo",
+      "zapallito"
+    ]
+  },
+  {
+    "id": "choclo",
+    "nombre": "Choclos",
+    "categoria": "Verduras",
+    "unidad_venta": "unidad",
+    "precio": 600,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      10
+    ],
+    "stock": true,
+    "sinonimos": [
+      "choclo",
+      "choclos",
+      "choclito",
+      "choclitos"
+    ]
+  },
+  {
+    "id": "poroto_verde",
+    "nombre": "Porotos verdes",
+    "categoria": "Verduras",
+    "unidad_venta": "kg",
+    "precio": 2990,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "porotos verdes",
+      "poroto verde",
+      "porotitos verdes"
+    ]
+  },
+  {
+    "id": "lechuga",
+    "nombre": "Lechuga",
+    "categoria": "Verduras",
+    "unidad_venta": "unidad",
+    "precio": 990,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      10
+    ],
+    "stock": true,
+    "sinonimos": [
+      "lechuga",
+      "lechugas",
+      "lechuguita"
+    ]
+  },
+  {
+    "id": "cilantro",
+    "nombre": "Cilantro",
+    "categoria": "Verduras",
+    "unidad_venta": "atado",
+    "precio": 500,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      4
+    ],
+    "stock": false,
+    "sinonimos": [
+      "cilantro",
+      "culantro"
+    ],
+    "sustituto": "perejil"
+  },
+  {
+    "id": "perejil",
+    "nombre": "Perejil",
+    "categoria": "Verduras",
+    "unidad_venta": "atado",
+    "precio": 500,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      4
+    ],
+    "stock": true,
+    "sinonimos": [
+      "perejil"
+    ]
+  },
+  {
+    "id": "ajo",
+    "nombre": "Ajo",
+    "categoria": "Verduras",
+    "unidad_venta": "cabeza",
+    "precio": 400,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "ajo",
+      "ajos",
+      "cabeza de ajo"
+    ]
+  },
+  {
+    "id": "pimenton",
+    "nombre": "Pimentón",
+    "categoria": "Verduras",
+    "unidad_venta": "unidad",
+    "precio": 790,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      10
+    ],
+    "stock": true,
+    "sinonimos": [
+      "pimenton",
+      "pimentones"
+    ]
+  },
+  {
+    "id": "palta",
+    "nombre": "Paltas",
+    "categoria": "Verduras",
+    "unidad_venta": "kg",
+    "precio": 3990,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "palta",
+      "paltas",
+      "paltita",
+      "paltitas",
+      "aguacate"
+    ],
+    "peso_aprox_unidad_kg": 0.2
+  },
+  {
+    "id": "platano",
+    "nombre": "Plátanos",
+    "categoria": "Frutas",
+    "unidad_venta": "kg",
+    "precio": 1490,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "platano",
+      "platanos",
+      "platanito",
+      "platanitos",
+      "banana",
+      "bananas"
+    ],
+    "peso_aprox_unidad_kg": 0.18
+  },
+  {
+    "id": "manzana",
+    "nombre": "Manzanas",
+    "categoria": "Frutas",
+    "unidad_venta": "kg",
+    "precio": 1290,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "manzana",
+      "manzanas",
+      "manzanita",
+      "manzanitas"
+    ],
+    "peso_aprox_unidad_kg": 0.18
+  },
+  {
+    "id": "naranja",
+    "nombre": "Naranjas",
+    "categoria": "Frutas",
+    "unidad_venta": "kg",
+    "precio": 1190,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "naranja",
+      "naranjas"
+    ],
+    "peso_aprox_unidad_kg": 0.2
+  },
+  {
+    "id": "limon",
+    "nombre": "Limones",
+    "categoria": "Frutas",
+    "unidad_venta": "kg",
+    "precio": 1690,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "limon",
+      "limones"
+    ],
+    "peso_aprox_unidad_kg": 0.1
+  },
+  {
+    "id": "frutilla",
+    "nombre": "Frutillas",
+    "categoria": "Frutas",
+    "unidad_venta": "bandeja",
+    "precio": 2490,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      4
+    ],
+    "stock": true,
+    "sinonimos": [
+      "frutilla",
+      "frutillas"
+    ]
+  },
+  {
+    "id": "marraqueta",
+    "nombre": "Marraqueta",
+    "categoria": "Pan",
+    "unidad_venta": "kg",
+    "precio": 2290,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "marraqueta",
+      "marraquetas",
+      "pan batido",
+      "pan frances"
+    ],
+    "peso_aprox_unidad_kg": 0.1
+  },
+  {
+    "id": "hallulla",
+    "nombre": "Hallulla",
+    "categoria": "Pan",
+    "unidad_venta": "kg",
+    "precio": 2290,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "hallulla",
+      "hallullas",
+      "ayuya"
+    ],
+    "peso_aprox_unidad_kg": 0.1
+  },
+  {
+    "id": "leche",
+    "nombre": "Leche entera",
+    "categoria": "Lácteos",
+    "unidad_venta": "litro",
+    "precio": 1190,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      12
+    ],
+    "stock": true,
+    "sinonimos": [
+      "leche",
+      "lechita"
+    ]
+  },
+  {
+    "id": "leche_sl",
+    "nombre": "Leche sin lactosa",
+    "categoria": "Lácteos",
+    "unidad_venta": "litro",
+    "precio": 1390,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      12
+    ],
+    "stock": true,
+    "sinonimos": [
+      "leche sin lactosa",
+      "sin lactosa"
+    ]
+  },
+  {
+    "id": "huevos",
+    "nombre": "Huevos",
+    "categoria": "Lácteos",
+    "unidad_venta": "docena",
+    "precio": 3990,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      3
+    ],
+    "stock": true,
+    "sinonimos": [
+      "huevo",
+      "huevos",
+      "docena de huevos",
+      "huevitos"
+    ]
+  },
+  {
+    "id": "queso_gauda_lam",
+    "nombre": "Queso gauda laminado 250 g",
+    "categoria": "Lácteos",
+    "unidad_venta": "paquete",
+    "precio": 2790,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      6
+    ],
+    "stock": true,
+    "sinonimos": [
+      "queso gauda laminado",
+      "gauda laminado",
+      "gauda en láminas",
+      "gauda rebanado"
+    ],
+    "grupo": "queso"
+  },
+  {
+    "id": "queso_gauda_trozo",
+    "nombre": "Queso gauda en trozo",
+    "categoria": "Lácteos",
+    "unidad_venta": "kg",
+    "precio": 9990,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "queso gauda en trozo",
+      "gauda en trozo",
+      "gauda en pedazo"
+    ],
+    "cantidad_sugerida": 0.25,
+    "grupo": "queso"
+  },
+  {
+    "id": "queso_mantecoso_lam",
+    "nombre": "Queso mantecoso laminado 250 g",
+    "categoria": "Lácteos",
+    "unidad_venta": "paquete",
+    "precio": 2890,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      6
+    ],
+    "stock": true,
+    "sinonimos": [
+      "queso mantecoso laminado",
+      "mantecoso laminado",
+      "mantecoso en láminas"
+    ],
+    "grupo": "queso"
+  },
+  {
+    "id": "queso_mantecoso_trozo",
+    "nombre": "Queso mantecoso en trozo",
+    "categoria": "Lácteos",
+    "unidad_venta": "kg",
+    "precio": 10490,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "queso mantecoso en trozo",
+      "mantecoso en trozo",
+      "mantecoso en pedazo"
+    ],
+    "cantidad_sugerida": 0.25,
+    "grupo": "queso"
+  },
+  {
+    "id": "queso_chanco_lam",
+    "nombre": "Queso chanco laminado 250 g",
+    "categoria": "Lácteos",
+    "unidad_venta": "paquete",
+    "precio": 2690,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      6
+    ],
+    "stock": true,
+    "sinonimos": [
+      "queso chanco laminado",
+      "chanco laminado",
+      "chanco en láminas"
+    ],
+    "grupo": "queso"
+  },
+  {
+    "id": "queso_chanco_trozo",
+    "nombre": "Queso chanco en trozo",
+    "categoria": "Lácteos",
+    "unidad_venta": "kg",
+    "precio": 9490,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "queso chanco en trozo",
+      "chanco en trozo",
+      "chanco en pedazo"
+    ],
+    "cantidad_sugerida": 0.25,
+    "grupo": "queso"
+  },
+  {
+    "id": "queso_cabra",
+    "nombre": "Queso de cabra 250 g",
+    "categoria": "Lácteos",
+    "unidad_venta": "unidad",
+    "precio": 3990,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      10
+    ],
+    "stock": true,
+    "sinonimos": [
+      "queso de cabra",
+      "quesito de cabra"
+    ],
+    "grupo": "queso"
+  },
+  {
+    "id": "queso_fresco",
+    "nombre": "Queso fresco 500 g",
+    "categoria": "Lácteos",
+    "unidad_venta": "unidad",
+    "precio": 3490,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      10
+    ],
+    "stock": true,
+    "sinonimos": [
+      "queso fresco",
+      "quesito fresco"
+    ],
+    "grupo": "queso"
+  },
+  {
+    "id": "mantequilla",
+    "nombre": "Mantequilla",
+    "categoria": "Lácteos",
+    "unidad_venta": "paquete",
+    "precio": 2490,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      6
+    ],
+    "stock": true,
+    "sinonimos": [
+      "mantequilla"
+    ]
+  },
+  {
+    "id": "arroz",
+    "nombre": "Arroz",
+    "categoria": "Almacén",
+    "unidad_venta": "kg",
+    "precio": 1490,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "arroz",
+      "arrocito"
+    ]
+  },
+  {
+    "id": "tallarines",
+    "nombre": "Tallarines 400 g",
+    "categoria": "Almacén",
+    "unidad_venta": "paquete",
+    "precio": 990,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      6
+    ],
+    "stock": true,
+    "sinonimos": [
+      "tallarines",
+      "tallarin",
+      "fideos",
+      "fideitos"
+    ]
+  },
+  {
+    "id": "aceite",
+    "nombre": "Aceite 1 L",
+    "categoria": "Almacén",
+    "unidad_venta": "litro",
+    "precio": 2990,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      12
+    ],
+    "stock": true,
+    "sinonimos": [
+      "aceite"
+    ]
+  },
+  {
+    "id": "azucar",
+    "nombre": "Azúcar",
+    "categoria": "Almacén",
+    "unidad_venta": "kg",
+    "precio": 1190,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "azucar"
+    ]
+  },
+  {
+    "id": "te",
+    "nombre": "Té (100 bolsitas)",
+    "categoria": "Almacén",
+    "unidad_venta": "caja",
+    "precio": 2490,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      3
+    ],
+    "stock": true,
+    "sinonimos": [
+      "tecito",
+      "caja de te",
+      "te en bolsita",
+      "te en bolsitas",
+      "bolsitas de te"
+    ],
+    "nota": "'te' solo no es sinónimo: es pronombre ('te pido'). Solo frases con té/tecito/bolsitas."
+  },
+  {
+    "id": "cafe",
+    "nombre": "Café",
+    "categoria": "Almacén",
+    "unidad_venta": "frasco",
+    "precio": 4990,
+    "permite_decimales": false,
+    "rango_normal": [
+      1,
+      3
+    ],
+    "stock": true,
+    "sinonimos": [
+      "cafe",
+      "cafecito"
+    ]
+  },
+  {
+    "id": "sal",
+    "nombre": "Sal",
+    "categoria": "Almacén",
+    "unidad_venta": "kg",
+    "precio": 590,
+    "permite_decimales": true,
+    "rango_normal": [
+      0.25,
+      5
+    ],
+    "stock": true,
+    "sinonimos": [
+      "sal"
+    ]
+  }
+]
