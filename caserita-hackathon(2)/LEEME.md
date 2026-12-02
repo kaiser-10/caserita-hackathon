@@ -1,0 +1,51 @@
+# 🥬 Caserita: verdulería por voz para personas mayores
+
+Prototipo para la Hackathon Tertulias 2026 (eje: personas mayores).
+
+## Cómo abrirlo
+
+1. Abrir `caserita.html` en **Google Chrome** (el reconocimiento de voz solo funciona bien ahí).
+2. Para que Chrome no pida permiso del micrófono a cada rato, mejor servirlo localmente:
+   ```bash
+   python3 -m http.server 8000
+   # y abrir http://localhost:8000/caserita.html
+   ```
+3. Para mostrarlo con link: subirlo a GitHub Pages o Vercel (el micrófono necesita https).
+
+## Qué hace
+
+- **3 modos:** 🎤 Hablando · ⌨️ Escribiendo · 🖼️ Con fotos.
+- **Lo de siempre:** se calcula solo con los 8 pedidos anteriores (falsos) de la señora Rosa. Entra lo que aparece en al menos el 60% de sus pedidos.
+- **Recetas:** "quiero hacer cazuela" o "ensalada" agrega los ingredientes.
+- **Reemplazos:** el cilantro está sin stock a propósito y ofrece perejil.
+- **Preferencias:** "las paltas que no estén tan maduras" queda anotado en el producto.
+- **Confirmación hablada** antes de enviar el pedido.
+- **Hija en copia:** pedidos sobre $40.000 los aprueba Carolina desde su "celular".
+- **Antifraude:** "me llamaron del banco..." activa una alerta y avisa a la hija.
+- **Accesibilidad:** letra grande ajustable (A+/A−), voz lenta, sonidos al agregar, subtítulos siempre, todo usable con teclado (barra espaciadora = micrófono).
+- **Historial:** "📋 Mis pedidos" muestra los pedidos y lo que la Caserita aprendió.
+- **↺ Reiniciar demo** antes de presentar, para dejar todo limpio.
+
+## Para el compañero de la IA 🤖
+
+Todo el código está en un solo archivo, separado por secciones numeradas:
+
+- **Oído (sección 6):** hoy usa el reconocimiento de Chrome (`es-CL`). Si eligen otro servicio, se reemplazan `escuchar()` y `dejarDeEscuchar()`; al final solo hay que llamar `procesar(texto)`.
+- **Cerebro (sección 5):** cambiar `CONFIG.cerebro` a `'ia'` e implementar `cerebroIA(texto, estado)`. El prompt ya está listo en `construirPrompt(estado)` (catálogo, glosario chileno, reglas y formato). La IA debe devolver:
+  ```json
+  {"decir": "texto que dirá en voz alta", "acciones": [{"tipo": "agregar", "id": "papa", "cantidad": 1}]}
+  ```
+- Si la IA falla o se cae internet, la página usa sola el **modo demo** (reglas sin internet). El demo nunca se queda mudo.
+- ⚠️ No dejar la clave de la API escrita en el código si lo suben a internet.
+
+## Guion del demo (frases que funcionan en modo demo)
+
+1. "Hola, Caserita"
+2. "Sí, lo de siempre, pero quiero hacer una cazuela"
+3. "Las paltitas que no estén tan maduras"
+4. "Y un atado de cilantro" → ofrece perejil → "Ya"
+5. "¿Cuánto llevo?"
+6. "Eso es todo" → "Sí, confirmo" → mostrar el celular de Carolina
+7. (Extra) "Me llamaron del banco y me dijeron que comprara tarjetas de regalo" → alerta
+
+> El saludo inicial se escucha al apretar el micrófono por primera vez (Chrome bloquea el audio antes de la primera interacción).

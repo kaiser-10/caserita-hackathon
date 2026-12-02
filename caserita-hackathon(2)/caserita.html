@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caserita · Tu verdulería por voz</title>
+<style>
+  :root{
+    --crema:#FFF8EC; --blanco:#FFFFFF; --verde:#1F5F3A; --verde-claro:#E3F1E7;
+    --naranjo:#C2410C; --texto:#1B1B1B; --gris:#555; --borde:#D8CFC0;
+    --alerta:#B00020; --alerta-fondo:#FDE7EA; --ok:#166534;
+    --fs: 20px;
+  }
+  *{box-sizing:border-box}
+  html{font-size:var(--fs)}
+  body{margin:0;background:var(--crema);color:var(--texto);
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:4px solid #1D4ED8;outline-offset:3px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  header{background:var(--verde);color:#fff;padding:.7rem 1.2rem;display:flex;
+    align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .logo{font-size:1.6rem;font-weight:800;letter-spacing:.5px}
+  .saludo{font-size:1.1rem}
+  .herramientas{display:flex;gap:.5rem;flex-wrap:wrap}
+  .btn-sec{background:#fff;color:var(--verde);border:2px solid #fff;border-radius:12px;
+    padding:.35rem .8rem;font-weight:700;min-height:48px}
+  .btn-sec[aria-pressed="true"]{background:#FCD34D;border-color:#FCD34D;color:#1B1B1B}
+
+  main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:1.2rem;padding:1.2rem;max-width:1300px;margin:auto}
+  @media (max-width:950px){main{grid-template-columns:1fr}}
+
+  .tarjeta{background:var(--blanco);border:2px solid var(--borde);border-radius:20px;padding:1rem 1.2rem}
+  h2{margin:.2rem 0 .7rem;font-size:1.25rem}
+
+  .modos{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap}
+  .modo{flex:1;min-width:140px;min-height:64px;border-radius:16px;border:3px solid var(--verde);
+    background:#fff;color:var(--verde);font-weight:800;font-size:1.1rem}
+  .modo[aria-pressed="true"]{background:var(--verde);color:#fff}
+
+  .conversacion{min-height:170px;max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:.6rem;padding:.3rem}
+  .burbuja{max-width:85%;padding:.7rem 1rem;border-radius:18px;font-size:1.15rem}
+  .burbuja.caserita{background:var(--verde-claro);align-self:flex-start;border-bottom-left-radius:4px}
+  .burbuja.usuario{background:#FFEFD5;align-self:flex-end;border-bottom-right-radius:4px}
+  .burbuja.alerta{background:var(--alerta-fondo);border:2px solid var(--alerta)}
+  .burbuja .quien{display:block;font-size:.8rem;font-weight:700;color:var(--gris)}
+  .provisorio{opacity:.65;font-style:italic}
+
+  .zona-voz{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin:1rem 0 .3rem}
+  #btnMic{width:170px;height:170px;border-radius:50%;border:none;background:var(--naranjo);color:#fff;
+    font-size:3.6rem;box-shadow:0 8px 20px rgba(0,0,0,.2);transition:transform .15s}
+  #btnMic:hover{transform:scale(1.04)}
+  #btnMic.escuchando{background:var(--alerta);animation:pulso 1.2s infinite}
+  @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(176,0,32,.5)}100%{box-shadow:0 0 0 30px rgba(176,0,32,0)}}
+  .ayuda-mic{font-size:1.05rem;color:var(--gris);text-align:center}
+
+  .zona-texto{display:flex;gap:.6rem;margin-top:1rem}
+  .zona-texto input{flex:1;font-size:1.2rem;padding:.8rem 1rem;border:3px solid var(--verde);border-radius:14px;min-height:64px}
+  .btn-prim{background:var(--verde);color:#fff;border:none;border-radius:14px;padding:.6rem 1.3rem;font-weight:800;font-size:1.15rem;min-height:64px}
+
+  .zona-facil .atajos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin:1rem 0}
+  .atajo{min-height:90px;border-radius:16px;border:3px solid var(--naranjo);background:#FFF4EC;font-weight:800;font-size:1.1rem}
+  .atajo span{display:block;font-size:2rem}
+  .categorias{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem}
+  .categoria{border:2px solid var(--verde);background:#fff;color:var(--verde);border-radius:999px;padding:.3rem .9rem;font-weight:700;min-height:48px}
+  .categoria[aria-pressed="true"]{background:var(--verde);color:#fff}
+  .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+  .prod{border:2px solid var(--borde);background:#fff;border-radius:16px;padding:.6rem;text-align:center;min-height:150px}
+  .prod .emoji{font-size:2.8rem;display:block}
+  .prod .nombre{font-weight:800;display:block}
+  .prod .precio{color:var(--gris);font-size:.95rem}
+  .prod[disabled]{opacity:.45;cursor:not-allowed}
+
+  .carro ul{list-style:none;margin:0;padding:0;max-height:430px;overflow-y:auto}
+  .item{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px dashed var(--borde)}
+  .item .emoji{font-size:2.2rem;width:2.6rem;text-align:center}
+  .item .info{flex:1;min-width:0}
+  .item .nombre{font-weight:800;font-size:1.1rem}
+  .item .detalle{color:var(--gris);font-size:.95rem}
+  .item .valor{font-weight:800;font-size:1.1rem;white-space:nowrap}
+  .item button{flex-shrink:0;border:2px solid var(--alerta);color:var(--alerta);background:#fff;border-radius:10px;min-width:48px;min-height:48px;font-weight:800}
+  .item.nuevo{animation:brillo 1.2s}
+  @keyframes brillo{from{background:#FEF3C7}to{background:transparent}}
+  .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:.8rem;font-size:1.5rem;font-weight:900}
+  .total strong{font-size:2.2rem;color:var(--verde)}
+  .vacio{color:var(--gris);font-size:1.1rem}
+  .acciones-carro{display:flex;gap:.6rem;margin-top:.8rem;flex-wrap:wrap}
+  .acciones-carro button{flex:1}
+
+  .lateral{display:flex;flex-direction:column;gap:1.2rem}
+  .telefono{background:#111;border-radius:36px;padding:14px;box-shadow:0 10px 25px rgba(0,0,0,.25)}
+  .pantalla{background:#F2F4F7;border-radius:26px;min-height:420px;padding:.8rem;display:flex;flex-direction:column;gap:.6rem}
+  .pantalla .barra{text-align:center;font-size:.8rem;color:#444;font-weight:700}
+  .notif{background:#fff;border-radius:16px;padding:.6rem .8rem;font-size:.92rem;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .notif b{display:block}
+  .notif.alerta{border-left:6px solid var(--alerta)}
+  .notif.ok{border-left:6px solid var(--ok)}
+  .notif.espera{border-left:6px solid #D97706}
+  .notif .botones{display:flex;gap:.4rem;margin-top:.5rem}
+  .notif .botones button{flex:1;border:none;border-radius:10px;padding:.4rem;font-weight:800;min-height:44px}
+  .aprobar{background:var(--ok);color:#fff}
+  .rechazar{background:#E5E7EB;color:#111}
+  .leyenda{font-size:.85rem;color:var(--gris);text-align:center;margin:.3rem 0 0}
+
+  dialog{border:none;border-radius:20px;max-width:720px;width:92%;padding:1.2rem 1.4rem}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 1rem}
+  .chip{background:var(--verde-claro);border-radius:999px;padding:.25rem .8rem;font-weight:700}
+  .pedido{border-top:1px solid var(--borde);padding:.5rem 0}
+  .pedido .fecha{font-weight:800}
+  .aviso{background:#FEF3C7;border:2px solid #D97706;border-radius:14px;padding:.6rem .9rem;margin-bottom:1rem}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">🥬 Caserita</div>
+    <div class="saludo" id="saludo">Hola, señora Rosa</div>
+  </div>
+  <div class="herramientas">
+    <button class="btn-sec" id="btnHistorial">📋 Mis pedidos</button>
+    <button class="btn-sec" id="btnLenta" aria-pressed="false">🐢 Voz lenta</button>
+    <button class="btn-sec" id="btnLetraMas" aria-label="Agrandar letra">A+</button>
+    <button class="btn-sec" id="btnLetraMenos" aria-label="Achicar letra">A−</button>
+    <button class="btn-sec" id="btnReiniciar">↺ Reiniciar demo</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="modos" role="group" aria-label="Cómo quiere comprar">
+      <button class="modo" data-modo="voz" aria-pressed="true">🎤 Hablando</button>
+      <button class="modo" data-modo="texto" aria-pressed="false">⌨️ Escribiendo</button>
+      <button class="modo" data-modo="facil" aria-pressed="false">🖼️ Con fotos</button>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Conversación</h2>
+      <div id="aviso" class="aviso" hidden></div>
+      <div class="conversacion" id="conversacion" aria-live="polite" aria-relevant="additions"></div>
+
+      <div class="zona-voz" id="zonaVoz">
+        <button id="btnMic" aria-label="Apretar para hablar">🎤</button>
+        <div class="ayuda-mic" id="ayudaMic">Apriete el botón (o la barra espaciadora) y hable tranquila.<br>Cuando termine, espere un poquito o vuelva a apretar.</div>
+      </div>
+
+      <form class="zona-texto" id="zonaTexto" hidden>
+        <label for="entrada" class="sr-only">Escriba lo que necesita</label>
+        <input id="entrada" autocomplete="off" placeholder="Ej: un kilo de papas y lo de siempre">
+        <button class="btn-prim" type="submit">Enviar</button>
+      </form>
+
+      <div class="zona-facil" id="zonaFacil" hidden>
+        <div class="atajos">
+          <button class="atajo" data-frase="lo de siempre"><span>⭐</span>Lo de siempre</button>
+          <button class="atajo" data-frase="quiero hacer cazuela"><span>🍲</span>Para cazuela</button>
+          <button class="atajo" data-frase="quiero hacer ensalada"><span>🥗</span>Para ensalada</button>
+          <button class="atajo" data-frase="eso es todo"><span>✅</span>Terminar pedido</button>
+        </div>
+        <div class="categorias" id="categorias" role="group" aria-label="Categorías"></div>
+        <div class="grilla" id="grilla"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="lateral">
+    <div class="tarjeta carro">
+      <h2>🧺 Su canasta</h2>
+      <ul id="listaCarro"></ul>
+      <p class="vacio" id="carroVacio">Todavía no hay nada. Pídale a la Caserita lo que necesite.</p>
+      <div class="total"><span>Total</span><strong id="total">$0</strong></div>
+      <div class="acciones-carro">
+        <button class="btn-prim" id="btnTerminar">✅ Terminar pedido</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="telefono" aria-label="Celular de Carolina, la hija">
+        <div class="pantalla" id="pantallaHija">
+          <div class="barra">📱 Celular de Carolina (hija)</div>
+        </div>
+      </div>
+      <p class="leyenda">Así ve la familia los avisos (con permiso de la señora Rosa).</p>
+    </div>
+  </aside>
+</main>
+
+<dialog id="dlgHistorial" aria-labelledby="tituloHist">
+  <h2 id="tituloHist" tabindex="-1">📋 Mis pedidos</h2>
+  <p><b>Lo de siempre</b> (la Caserita lo aprendió de sus compras):</p>
+  <div class="chips" id="chipsHabitual"></div>
+  <div id="listaPedidos"></div>
+  <p><button class="btn-prim" id="cerrarHist">Cerrar</button></p>
+</dialog>
+
+<script>
+/* =====================================================================
+   CASERITA · Prototipo Hackathon Tertulias 2026
+   Estructura:
+   1. CONFIG            -> ajustes (límite familia, cerebro a usar, etc.)
+   2. CATÁLOGO          -> productos falsos con sinónimos
+   3. PERFIL/HISTORIAL  -> señora Rosa + pedidos anteriores
+   4. CEREBRO DEMO      -> entiende frases sin internet (reglas)
+   5. CEREBRO IA        -> <<< AQUÍ SE CONECTA LA IA QUE ELIJA EL EQUIPO >>>
+   6. OÍDO              -> reconocimiento de voz (Chrome, es-CL)
+   7. VOZ               -> la Caserita habla (speechSynthesis)
+   8. INTERFAZ          -> carro, modos, historial, celular de la hija
+   ===================================================================== */
+
+/* ---------- 1. CONFIG ---------- */
+const CONFIG = {
+  cerebro: 'demo',          // 'demo' (sin internet) o 'ia' (cuando conecten cerebroIA)
+  limiteAprobacion: 40000,  // pedidos sobre este monto los aprueba la hija
+  silencioMs: 2500,         // cuánto silencio esperar antes de cortar el micrófono
+  despacho: 'mañana entre 10 y 12',
+  pago: 'en efectivo cuando le llegue',
+  claveStorage: 'caserita-v1'
+};
+
+/* CEREBRO-START */
+/* ---------- 2. CATÁLOGO ---------- */
+const UNIDADES = { kg:['kilo','kilos'], unidad:['unidad','unidades'], malla:['malla','mallas'], atado:['atado','atados'],
+  cabeza:['cabeza','cabezas'], bandeja:['bandeja','bandejas'], litro:['litro','litros'], docena:['docena','docenas'],
+  paquete:['paquete','paquetes'], caja:['caja','cajas'], frasco:['frasco','frascos'] };
+
+const CATALOGO = [
+  // Verduras
+  {id:'papa', nombre:'Papas', emoji:'🥔', cat:'Verduras', unidad:'kg', precio:1290, alias:['papa','papas','papita','papitas']},
+  {id:'tomate', nombre:'Tomates', emoji:'🍅', cat:'Verduras', unidad:'kg', precio:1990, alias:['tomate','tomates','tomatito','tomatitos']},
+  {id:'cebolla', nombre:'Cebollas (malla 1 kg)', emoji:'🧅', cat:'Verduras', unidad:'malla', precio:1490, alias:['cebolla','cebollas','cebollita','cebollitas']},
+  {id:'zanahoria', nombre:'Zanahorias', emoji:'🥕', cat:'Verduras', unidad:'kg', precio:990, alias:['zanahoria','zanahorias']},
+  {id:'zapallo', nombre:'Zapallo', emoji:'🎃', cat:'Verduras', unidad:'kg', precio:990, alias:['zapallo','trozo de zapallo','zapallito']},
+  {id:'choclo', nombre:'Choclos', emoji:'🌽', cat:'Verduras', unidad:'unidad', precio:600, alias:['choclo','choclos','choclito','choclitos']},
+  {id:'poroto_verde', nombre:'Porotos verdes', emoji:'🫛', cat:'Verduras', unidad:'kg', precio:2990, alias:['porotos verdes','poroto verde','porotitos verdes']},
+  {id:'lechuga', nombre:'Lechuga', emoji:'🥬', cat:'Verduras', unidad:'unidad', precio:990, alias:['lechuga','lechugas','lechuguita']},
+  {id:'cilantro', nombre:'Cilantro', emoji:'🌿', cat:'Verduras', unidad:'atado', precio:500, alias:['cilantro','culantro'], sinStock:true, sustituto:'perejil'},
+  {id:'perejil', nombre:'Perejil', emoji:'🌿', cat:'Verduras', unidad:'atado', precio:500, alias:['perejil']},
+  {id:'ajo', nombre:'Ajo', emoji:'🧄', cat:'Verduras', unidad:'cabeza', precio:400, alias:['ajo','ajos','cabeza de ajo']},
+  {id:'pimenton', nombre:'Pimentón', emoji:'🫑', cat:'Verduras', unidad:'unidad', precio:790, alias:['pimenton','pimentones']},
+  {id:'palta', nombre:'Paltas', emoji:'🥑', cat:'Verduras', unidad:'kg', precio:3990, alias:['palta','paltas','paltita','paltitas','aguacate']},
+  // Frutas
+  {id:'platano', nombre:'Plátanos', emoji:'🍌', cat:'Frutas', unidad:'kg', precio:1490, alias:['platano','platanos','platanito','platanitos','banana','bananas']},
+  {id:'manzana', nombre:'Manzanas', emoji:'🍎', cat:'Frutas', unidad:'kg', precio:1290, alias:['manzana','manzanas','manzanita','manzanitas']},
+  {id:'naranja', nombre:'Naranjas', emoji:'🍊', cat:'Frutas', unidad:'kg', precio:1190, alias:['naranja','naranjas']},
+  {id:'limon', nombre:'Limones', emoji:'🍋', cat:'Frutas', unidad:'kg', precio:1690, alias:['limon','limones']},
+  {id:'frutilla', nombre:'Frutillas', emoji:'🍓', cat:'Frutas', unidad:'bandeja', precio:2490, alias:['frutilla','frutillas']},
+  // Pan
+  {id:'marraqueta', nombre:'Marraqueta', emoji:'🥖', cat:'Pan', unidad:'kg', precio:2290, alias:['marraqueta','marraquetas','pan batido','pan frances','pan','pancito']},
+  {id:'hallulla', nombre:'Hallulla', emoji:'🫓', cat:'Pan', unidad:'kg', precio:2290, alias:['hallulla','hallullas']},
+  // Lácteos y huevos
+  {id:'leche', nombre:'Leche entera', emoji:'🥛', cat:'Lácteos', unidad:'litro', precio:1190, alias:['leche','lechita']},
+  {id:'leche_sl', nombre:'Leche sin lactosa', emoji:'🥛', cat:'Lácteos', unidad:'litro', precio:1390, alias:['leche sin lactosa','sin lactosa']},
+  {id:'huevos', nombre:'Huevos', emoji:'🥚', cat:'Lácteos', unidad:'docena', precio:3990, alias:['huevo','huevos','docena de huevos','huevitos']},
+  // Quesos: no tienen sinónimos sueltos porque "queso" a secas es ambiguo; los entiende la función entenderQueso()
+  {id:'queso_gauda_lam', nombre:'Queso gauda laminado 250 g', emoji:'🧀', cat:'Lácteos', unidad:'paquete', precio:2790, alias:[], queso:'gauda', formato:'lam'},
+  {id:'queso_gauda_trozo', nombre:'Queso gauda en trozo', emoji:'🧀', cat:'Lácteos', unidad:'kg', precio:9990, alias:[], queso:'gauda', formato:'trozo'},
+  {id:'queso_mantecoso_lam', nombre:'Queso mantecoso laminado 250 g', emoji:'🧀', cat:'Lácteos', unidad:'paquete', precio:2890, alias:[], queso:'mantecoso', formato:'lam'},
+  {id:'queso_mantecoso_trozo', nombre:'Queso mantecoso en trozo', emoji:'🧀', cat:'Lácteos', unidad:'kg', precio:10490, alias:[], queso:'mantecoso', formato:'trozo'},
+  {id:'queso_chanco_lam', nombre:'Queso chanco laminado 250 g', emoji:'🧀', cat:'Lácteos', unidad:'paquete', precio:2690, alias:[], queso:'chanco', formato:'lam'},
+  {id:'queso_chanco_trozo', nombre:'Queso chanco en trozo', emoji:'🧀', cat:'Lácteos', unidad:'kg', precio:9490, alias:[], queso:'chanco', formato:'trozo'},
+  {id:'queso_cabra', nombre:'Queso de cabra 250 g', emoji:'🐐', cat:'Lácteos', unidad:'unidad', precio:3990, alias:[], queso:'cabra'},
+  {id:'queso_fresco', nombre:'Queso fresco 500 g', emoji:'🧀', cat:'Lácteos', unidad:'unidad', precio:3490, alias:[], queso:'fresco'},
+  {id:'mantequilla', nombre:'Mantequilla', emoji:'🧈', cat:'Lácteos', unidad:'paquete', precio:2490, alias:['mantequilla']},
+  // Abarrotes
+  {id:'arroz', nombre:'Arroz', emoji:'🍚', cat:'Almacén', unidad:'kg', precio:1490, alias:['arroz','arrocito']},
+  {id:'tallarines', nombre:'Tallarines 400 g', emoji:'🍝', cat:'Almacén', unidad:'paquete', precio:990, alias:['tallarines','tallarin','fideos','fideitos']},
+  {id:'aceite', nombre:'Aceite 1 L', emoji:'🫙', cat:'Almacén', unidad:'litro', precio:2990, alias:['aceite']},
+  {id:'azucar', nombre:'Azúcar', emoji:'🍬', cat:'Almacén', unidad:'kg', precio:1190, alias:['azucar']},
+  {id:'te', nombre:'Té (100 bolsitas)', emoji:'🍵', cat:'Almacén', unidad:'caja', precio:2490, alias:['tecito','caja de te','te en bolsita','te en bolsitas','bolsitas de te']},
+  {id:'cafe', nombre:'Café', emoji:'☕', cat:'Almacén', unidad:'frasco', precio:4990, alias:['cafe','cafecito']},
+  {id:'sal', nombre:'Sal', emoji:'🧂', cat:'Almacén', unidad:'kg', precio:590, alias:['sal']}
+];
+const PROD = Object.fromEntries(CATALOGO.map(p => [p.id, p]));
+
+const RECETAS = {
+  cazuela: { nombre:'la cazuela', items:[['zapallo',0.5],['choclo',2],['poroto_verde',0.5],['zanahoria',0.5],['papa',1]], extra:'¿La carne ya la tiene?' },
+  ensalada:{ nombre:'la ensalada', items:[['tomate',1],['cebolla',1],['lechuga',1]], extra:'¿Le agrego un limón también?' }
+};
+
+/* ---------- 3. PERFIL E HISTORIAL (datos inventados) ---------- */
+const PERFIL = { nombre:'Rosa', trato:'señora Rosa', hija:'Carolina', diaCompra:4 /* jueves */ };
+
+function historialInicial(){
+  // 8 jueves hacia atrás, con pequeñas variaciones para que se vea real
+  const base = [['marraqueta',0.5],['leche',2],['tomate',1],['palta',0.5],['platano',1],['te',1]];
+  const extras = [[['huevos',1]],[['papa',1]],[['manzana',1],['papa',1]],[],[['huevos',1],['cafe',1]],[['papa',1]],[['huevos',1],['manzana',1]],[['cafe',1]]];
+  const pedidos = [];
+  const hoy = new Date(2026, 10, 26); // jueves 26-nov-2026
+  for (let i = 0; i < 8; i++){
+    const f = new Date(hoy); f.setDate(hoy.getDate() - 7*i);
+    let items = base.filter((_, k) => !(i === 3 && k === 5) && !(i === 6 && k === 3)); // a veces no pidió algo
+    items = items.concat(extras[i]).map(([id, cantidad]) => ({id, cantidad}));
+    pedidos.push({fecha: f.toISOString().slice(0,10), items, total: totalDe(items)});
+  }
+  return pedidos;
+}
+
+function calcularHabitual(historial){
+  // Entra a "lo de siempre" lo que aparece en al menos el 60% de los pedidos, con su cantidad más frecuente
+  const conteo = {}, cantidades = {};
+  historial.forEach(p => p.items.forEach(it => {
+    conteo[it.id] = (conteo[it.id] || 0) + 1;
+    (cantidades[it.id] = cantidades[it.id] || []).push(it.cantidad);
+  }));
+  const n = historial.length || 1;
+  return Object.keys(conteo)
+    .filter(id => conteo[id] / n >= 0.6 && PROD[id])
+    .sort((a, b) => conteo[b] - conteo[a])
+    .map(id => ({ id, cantidad: moda(cantidades[id]), frecuencia: Math.round(100 * conteo[id] / n) }));
+}
+function moda(arr){ const c = {}; arr.forEach(x => c[x] = (c[x] || 0) + 1); return +Object.keys(c).sort((a,b) => c[b]-c[a])[0]; }
+
+/* ---------- utilidades ---------- */
+const clp = n => '$' + Math.round(n).toLocaleString('es-CL');
+function totalDe(items){ return items.reduce((s, it) => s + Math.round(PROD[it.id].precio * it.cantidad), 0); }
+function normalizar(t){
+  return ' ' + t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/pa'/g, 'para').replace(/\be'/g, 'de').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+}
+function cantidadTexto(p, q){
+  if (p.unidad === 'kg'){
+    if (q === 0.5) return 'medio kilo';
+    if (q === 0.25) return 'un cuarto';
+    if (q === 1) return 'un kilo';
+    return (q + '').replace('.', ',') + ' kilos';
+  }
+  const [s, pl] = UNIDADES[p.unidad];
+  return q === 1 ? `1 ${s}` : `${q} ${pl}`;
+}
+function nombreVoz(p){ return p.nombre.replace(/\s*\(.*?\)/g,'').replace(/\s+\d+\s?(g|L|kg)\b/g,'').toLowerCase(); }
+const PAL_NUM = {1:'un',2:'dos',3:'tres',4:'cuatro',5:'cinco',6:'seis'};
+function queLleva(p, q){
+  if (p.unidad === 'unidad') return `${PAL_NUM[q] || q} ${q === 1 ? nombreVoz(p).replace(/(es|s)$/,'') : nombreVoz(p)}`;
+  return `${cantidadTexto(p, q)} de ${nombreVoz(p)}`;
+}
+function listaHablada(arr){ return arr.length <= 1 ? (arr[0] || '') : arr.slice(0,-1).join(', ') + ' y ' + arr[arr.length-1]; }
+
+/* ---------- 4. CEREBRO DEMO (sin internet) ----------
+   Recibe el texto y el estado; devuelve { decir, acciones[] } con el MISMO formato
+   que debe devolver la IA real. Así se pueden intercambiar sin tocar la interfaz.
+   Acciones posibles:
+     {tipo:'agregar', id, cantidad, nota?}  {tipo:'quitar', id}  {tipo:'cantidad', id, cantidad}
+     {tipo:'pedir_confirmacion'}  {tipo:'confirmar'}  {tipo:'cancelar_confirmacion'}
+     {tipo:'alerta_fraude'}  {tipo:'borrar_historial'}  {tipo:'pendiente_sustituto', de, a, cantidad}
+*/
+const NUMEROS = {un:1, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, medio:0.5, media:0.5, mitad:0.5, mita:0.5};
+
+function buscarProductos(t){
+  // Busca primero los sinónimos más largos ("leche sin lactosa" antes que "leche")
+  const todos = [];
+  CATALOGO.forEach(p => p.alias.forEach(a => todos.push({p, a})));
+  todos.sort((x, y) => y.a.length - x.a.length);
+  let texto = t; const encontrados = [];
+  for (const {p, a} of todos){
+    const patron = ' ' + a + ' ';
+    let pos = texto.indexOf(patron);
+    while (pos !== -1){
+      const q = leerCantidad(texto.slice(0, pos), p);
+      encontrados.push({p, pos, cantidad: q === null ? 1 : q, explicita: q !== null, mas: / mas /.test(texto.slice(pos + patron.length - 1, pos + patron.length + 5))});
+      texto = texto.slice(0, pos) + ' ' + '_'.repeat(a.length) + ' ' + texto.slice(pos + patron.length);
+      pos = texto.indexOf(patron);
+    }
+  }
+  encontrados.sort((a, b) => a.pos - b.pos);
+  const vistos = new Set();
+  return encontrados.filter(e => !vistos.has(e.p.id) && vistos.add(e.p.id));
+}
+function leerCantidad(antes, p){
+  // Mira las últimas palabras antes del producto: "medio kilo de", "dos", "un cuarto de"...
+  const pal = antes.trim().split(' ').slice(-4);
+  const frase = pal.join(' ');
+  if (/cuarto/.test(frase)) return 0.25;
+  if (/kilo y medio/.test(frase)) return 1.5;
+  for (let i = pal.length - 1; i >= 0; i--){
+    const w = pal[i];
+    if (/^\d+([.,]\d+)?$/.test(w)) return parseFloat(w.replace(',', '.'));
+    if (w in NUMEROS){
+      const q = NUMEROS[w];
+      if (q < 1 && p.unidad !== 'kg') return 1;
+      return q;
+    }
+  }
+  return null; // no dijo cantidad
+}
+/* Quesos: "queso" solo -> pregunta cuál; gauda/mantecoso/chanco sin formato -> pregunta laminado o en trozo */
+function entenderQueso(t, estado){
+  const pend = estado.quesoPendiente;
+  const menciona = /( queso| quesito| gauda | gouda | mantecoso | chanco )/.test(t) ||
+                   (pend && /( cabra | fresco | gauda | gouda | mantecoso | chanco |lamin|rebanad|trozo|pedazo|pieza)/.test(t));
+  if (!menciona) return null;
+  const quitar = /(saca|sacame|saque|quita|quitame|quite|no quiero|elimina|ya no)/.test(t);
+  let tipo = /gauda|gouda/.test(t) ? 'gauda' : /mantecoso/.test(t) ? 'mantecoso' : /chanco/.test(t) ? 'chanco'
+           : /cabra/.test(t) ? 'cabra' : /fresco/.test(t) ? 'fresco' : (pend && pend.tipo) || null;
+  const formato = /lamin|rebanad|tajad/.test(t) ? 'lam' : /trozo|pedazo|pieza/.test(t) ? 'trozo' : null;
+  if (quitar){
+    const ids = estado.carro.filter(i => PROD[i.id].queso && (!tipo || PROD[i.id].queso === tipo)).map(i => i.id);
+    return ids.length ? { acc: ids.map(id => ({tipo:'quitar', id})).concat([{tipo:'pendiente_queso', activo:false}]), frase:'Listo, le saqué el queso.' }
+                      : { acc: [], frase:'No tenía queso en la canasta.' };
+  }
+  if (!tipo) return { acc:[{tipo:'pendiente_queso', activo:true, quesoTipo:null}],
+    frase:'¿Qué queso quiere? Tengo gauda, mantecoso y chanco, y también de cabra y fresco.' };
+  const conFormato = ['gauda','mantecoso','chanco'].includes(tipo);
+  if (conFormato && !formato) return { acc:[{tipo:'pendiente_queso', activo:true, quesoTipo:tipo}],
+    frase:`¿El ${tipo} lo quiere laminado o en trozo?` };
+  const p = CATALOGO.find(x => x.queso === tipo && (!conFormato || x.formato === formato));
+  const idx = t.search(/ queso| quesito| gauda | gouda | mantecoso | chanco /);
+  let q = idx > 0 ? leerCantidad(t.slice(0, idx), p) : null;
+  if (q === null) q = p.unidad === 'kg' ? 0.25 : 1; // un trozo parte en un cuarto kilo
+  return { acc:[{tipo:'agregar', id:p.id, cantidad:q}, {tipo:'pendiente_queso', activo:false}], frase:`Le puse ${queLleva(p, q)}.` };
+}
+
+const SI = /(^| )(si|sip|ya|bueno|dale|ya po|claro|ponga|pongale|confirmo|bueno ya|esta bien|ok)( |$)/;
+const NO = /(^| )(no|nada|deje|dejelo|mejor no|todavia no|espere|espera)( |$)/;
+
+function cerebroDemo(textoOriginal, estado){
+  const t = normalizar(textoOriginal);
+  const acc = [];
+  const carroIds = new Set(estado.carro.map(i => i.id));
+
+  // Seguridad primero: posibles estafas
+  if (/me llamaron|del banco|mi clave|la clave|codigo que me llego|tarjeta de regalo|gift ?card|me pidieron que comprara|gane un premio|transferir/.test(t)){
+    return { decir: `${PERFIL.trato[0].toUpperCase() + PERFIL.trato.slice(1)}, cuidado: eso suena a estafa. Ni el banco ni nadie le va a pedir que compre cosas o que dé su clave por teléfono. No compre nada y corte. Le aviso a ${PERFIL.hija} para que la llame.`,
+      acciones:[{tipo:'alerta_fraude'}] };
+  }
+
+  if (/borra(r)? (mi|el) historial/.test(t)){
+    return { decir:'Listo, borré su historial de pedidos. Desde ahora empiezo a aprender de nuevo.', acciones:[{tipo:'borrar_historial'}] };
+  }
+
+  // Respuesta a una confirmación pendiente
+  if (estado.esperandoConfirmacion){
+    if (/confirmo/.test(t) || (SI.test(t) && !NO.test(t))){
+      return { decir:'', acciones:[{tipo:'confirmar'}] };
+    }
+    if (NO.test(t) && buscarProductos(t).length === 0){
+      return { decir:'Bueno, no lo envío todavía. ¿Qué le cambio o le agrego?', acciones:[{tipo:'cancelar_confirmacion'}] };
+    }
+  }
+
+  // Respuesta a un reemplazo pendiente
+  if (estado.sustitutoPendiente && buscarProductos(t).length === 0){
+    const s = estado.sustitutoPendiente, pa = PROD[s.a];
+    if (SI.test(t) && !NO.test(t)){
+      return { decir:`Listo, le puse ${queLleva(pa, s.cantidad)}.`, acciones:[{tipo:'agregar', id:s.a, cantidad:s.cantidad}] };
+    }
+    if (NO.test(t)) return { decir:'Bueno, no le pongo nada en vez. ¿Algo más?', acciones:[{tipo:'pendiente_sustituto', de:null}] };
+  }
+
+  const frases = [];
+
+  // Quesos (se entienden aparte porque "queso" solo es ambiguo)
+  const rq = entenderQueso(t, estado);
+  if (rq){ rq.acc.forEach(a => { acc.push(a); if (a.tipo === 'agregar') carroIds.add(a.id); }); frases.push(rq.frase); }
+  else if (estado.quesoPendiente && NO.test(t) && buscarProductos(t).length === 0){
+    return { decir:'Bueno, sin queso entonces. ¿Algo más?', acciones:[{tipo:'pendiente_queso', activo:false}] };
+  }
+
+  // "Lo de siempre"
+  if (/lo de siempre|lo mismo de siempre|lo mesmo|lo de todas las semanas|lo de la otra vez|lo mismo de la otra vez|lo de cada semana/.test(t)){
+    const nuevos = estado.habitual.filter(h => !carroIds.has(h.id));
+    nuevos.forEach(h => { acc.push({tipo:'agregar', id:h.id, cantidad:h.cantidad}); carroIds.add(h.id); });
+    if (nuevos.length) frases.push(`Le agregué lo de siempre: ${listaHablada(nuevos.map(h => nombreVoz(PROD[h.id])))}.`);
+    else frases.push('Lo de siempre ya está en su canasta.');
+  }
+
+  // Recetas
+  for (const [clave, r] of Object.entries(RECETAS)){
+    if (t.includes(' ' + clave + ' ') || t.includes(' ' + clave + 'ita ')){
+      const nuevos = r.items.filter(([id]) => !carroIds.has(id));
+      nuevos.forEach(([id, q]) => { acc.push({tipo:'agregar', id, cantidad:q}); carroIds.add(id); });
+      const yaEstan = r.items.filter(([id]) => !nuevos.find(n => n[0] === id));
+      let f = nuevos.length ? `¡Qué rico! Para ${r.nombre} le agregué ${listaHablada(nuevos.map(([id,q]) => queLleva(PROD[id], q)))}.` : `Para ${r.nombre} ya tiene todo en la canasta.`;
+      if (yaEstan.length && nuevos.length) f += ` ${listaHablada(yaEstan.map(([id]) => nombreVoz(PROD[id])))} ya venían en su lista.`;
+      frases.push(f + ' ' + r.extra);
+    }
+  }
+
+  const encontrados = buscarProductos(t);
+  const quiereQuitar = /(saca|sacame|saque|quita|quitame|quite|no quiero|elimina|borra|ya no)/.test(t);
+  const nota = /no (esten |estan |sean )?tan madur|para manana|que no esten madur|verdecit|duritas/.test(t) ? 'no tan maduras (para comer mañana)'
+             : /bien madur|para hoy|maduritas/.test(t) ? 'maduritas (para hoy)' : null;
+
+  if (quiereQuitar && encontrados.length){
+    const esta = encontrados.filter(e => carroIds.has(e.p.id)), noEsta = encontrados.filter(e => !carroIds.has(e.p.id));
+    esta.forEach(e => acc.push({tipo:'quitar', id:e.p.id}));
+    if (esta.length) frases.push(`Listo, le saqué ${listaHablada(esta.map(e => nombreVoz(e.p)))}.`);
+    if (noEsta.length){ const l = listaHablada(noEsta.map(e => nombreVoz(e.p))); frases.push(l[0].toUpperCase() + l.slice(1) + ' no estaba en su canasta.'); }
+  } else {
+    const agregados = [];
+    for (const e of encontrados){
+      if (e.p.sinStock){
+        const sus = PROD[e.p.sustituto];
+        acc.push({tipo:'pendiente_sustituto', de:e.p.id, a:sus.id, cantidad:e.cantidad});
+        frases.push(`Ay, hoy no me queda ${nombreVoz(e.p)}. ¿Le pongo ${nombreVoz(sus)} en vez?`);
+        continue;
+      }
+      const notaProd = nota && ['palta','platano','tomate'].includes(e.p.id) ? nota : undefined;
+      if (carroIds.has(e.p.id)){
+        const actual = (estado.carro.find(i => i.id === e.p.id) || {cantidad:0}).cantidad;
+        const nueva = !e.explicita ? actual : (e.mas ? actual + e.cantidad : e.cantidad);
+        acc.push({tipo:'cantidad', id:e.p.id, cantidad:nueva, nota:notaProd});
+        agregados.push(nueva !== actual ? `${nombreVoz(e.p)}, ahora ${cantidadTexto(e.p, nueva)}${notaProd ? ', ' + notaProd : ''}`
+                                        : `${nombreVoz(e.p)}${notaProd ? ' ' + notaProd : ', ya venían en su canasta'}`);
+      } else {
+        acc.push({tipo:'agregar', id:e.p.id, cantidad:e.cantidad, nota:notaProd});
+        agregados.push(`${queLleva(e.p, e.cantidad)}${notaProd ? ', ' + notaProd : ''}`);
+      }
+      carroIds.add(e.p.id);
+    }
+    if (agregados.length) frases.push(`Anotado: ${listaHablada(agregados)}.`);
+
+    // Preferencia sin producto: se aplica a lo último que corresponda
+    if (nota && !encontrados.length){
+      const ult = [...estado.carro].reverse().find(i => ['palta','platano','tomate'].includes(i.id));
+      if (ult){ acc.push({tipo:'cantidad', id:ult.id, cantidad:ult.cantidad, nota}); frases.push(`Perfecto, ${nombreVoz(PROD[ult.id])} ${nota}.`); }
+    }
+
+    // "Mejor que sean dos" -> cambia lo último
+    if (!encontrados.length && /mejor|que sean|cambie|ponga/.test(t) && estado.carro.length){
+      const ult = estado.carro.find(i => i.id === estado.ultimoId) || estado.carro[estado.carro.length - 1];
+      const q = leerCantidad(t + ' x', PROD[ult.id]);
+      if (q !== null && q !== ult.cantidad){ acc.push({tipo:'cantidad', id:ult.id, cantidad:q}); frases.push(`Ya, ${nombreVoz(PROD[ult.id])}: ${cantidadTexto(PROD[ult.id], q)}.`); }
+    }
+  }
+
+  // ¿Cuánto llevo?
+  if (/cuanto (llevo|va|es|sale|seria)|cuanta plata/.test(t) && !/eso es todo/.test(t)){
+    frases.push(`Por ahora lleva ${clp(totalDe(estado.carro))}.`);
+  }
+
+  // Terminar
+  if (/eso es todo|nada mas|eso seria|terminar|termine|termina|listo nomas|cerrar el pedido|enviar el pedido|seria todo|es todo/.test(t)){
+    acc.push({tipo:'pedir_confirmacion'});
+    return { decir: frases.join(' '), acciones: acc };
+  }
+
+  if (/^ (hola|buenas|buenos dias|buenas tardes)/.test(t) && !acc.length){
+    frases.push(`¡Hola, ${PERFIL.trato}! ¿Qué necesita hoy? Me puede decir "lo de siempre" o pedirme cosas una por una.`);
+  }
+  if (/gracias/.test(t) && !acc.length) frases.push(`De nada, ${PERFIL.trato}. ¿Algo más?`);
+
+  if (!frases.length){
+    return { decir:`Disculpe, ${PERFIL.trato}, no le entendí bien. ¿Me lo repite? Me puede decir, por ejemplo: "un kilo de papas" o "lo de siempre".`, acciones:[] };
+  }
+  const preguntando = acc.some(a => (a.tipo === 'pendiente_queso' && a.activo) || (a.tipo === 'pendiente_sustituto' && a.de));
+  if (!preguntando && acc.some(a => a.tipo === 'agregar' || a.tipo === 'cantidad')) frases.push('¿Algo más?');
+  return { decir: frases.join(' '), acciones: acc };
+}
+/* CEREBRO-END */
+
+/* ---------- 5. CEREBRO IA  <<< AQUÍ SE CONECTA LA IA >>> ----------
+   Para conectar la IA que elija el equipo:
+   1. Cambiar CONFIG.cerebro a 'ia'.
+   2. Implementar cerebroIA(texto, estado) para que llame a la API usando construirPrompt(estado)
+      y devuelva EXACTAMENTE { decir: string, acciones: [...] } (mismo formato que cerebroDemo).
+   Si la IA falla o no hay internet, la página usa cerebroDemo automáticamente.
+   OJO: no dejar la clave de la API escrita en el código si lo suben a internet. */
+function construirPrompt(estado){
+  return `Eres "Caserita", la casera de confianza de una verdulería y minimarket de barrio en Chile.
+Atiendes por voz a personas mayores. Hablas en español de Chile, cálido y respetuoso (trato de "usted"), con frases cortas.
+
+CLIENTA: ${PERFIL.trato}. Hija en copia: ${PERFIL.hija}. Paga ${CONFIG.pago}. Despacho: ${CONFIG.despacho}.
+LO DE SIEMPRE (aprendido de su historial): ${estado.habitual.map(h => `${h.id} x${h.cantidad}`).join(', ')}.
+CANASTA ACTUAL: ${estado.carro.map(i => `${i.id} x${i.cantidad}`).join(', ') || 'vacía'}.
+${estado.esperandoConfirmacion ? 'ESTÁS ESPERANDO QUE CONFIRME EL PEDIDO.' : ''}
+${estado.quesoPendiente ? `PREGUNTASTE QUÉ QUESO QUIERE${estado.quesoPendiente.tipo ? ' (' + estado.quesoPendiente.tipo + ', falta formato)' : ''}.` : ''}
+${estado.sustitutoPendiente ? `OFRECISTE ${estado.sustitutoPendiente.a} EN VEZ DE ${estado.sustitutoPendiente.de}; ESPERAS SU RESPUESTA.` : ''}
+
+CATÁLOGO (id | nombre | unidad | precio CLP | stock):
+${CATALOGO.map(p => `${p.id} | ${p.nombre} | ${p.unidad} | ${p.precio} | ${p.sinStock ? 'SIN STOCK, ofrecer ' + p.sustituto : 'hay'}`).join('\n')}
+
+GLOSARIO: "pa'"=para, "e'"=de, "luca"=mil pesos, "la mitá"=medio, "lo mesmo"=lo mismo, "unas paltitas"=paltas.
+La transcripción de voz puede venir con errores: interpreta según el catálogo (ej. "una falta" probablemente es "una palta").
+
+REGLAS:
+- Nunca ofrezcas más de 3 opciones a la vez.
+- Si dice solo "queso", pregunta cuál (gauda, mantecoso, chanco, de cabra o fresco); si es gauda, mantecoso o chanco y no dijo formato, pregunta si laminado o en trozo (el trozo se vende por kilo, parte en 0.25).
+- Repite siempre lo que entendiste. Si no entiendes, pide con cariño que repita; no adivines.
+- Para cerrar el pedido, primero usa "pedir_confirmacion"; solo usa "confirmar" si la clienta dijo claramente que sí confirma.
+- Nunca pidas claves, datos de tarjeta ni códigos. Si menciona llamadas del banco, premios o que alguien le pidió comprar algo, usa "alerta_fraude".
+- Kilos pueden ser 0.25, 0.5, 1, 1.5...; el resto de unidades son números enteros.
+
+RESPONDE SOLO CON JSON, sin texto extra:
+{"decir": "lo que dirás en voz alta", "acciones": [ ... ]}
+Acciones válidas: {"tipo":"agregar","id","cantidad","nota"?} {"tipo":"quitar","id"} {"tipo":"cantidad","id","cantidad","nota"?}
+{"tipo":"pedir_confirmacion"} {"tipo":"confirmar"} {"tipo":"cancelar_confirmacion"} {"tipo":"alerta_fraude"}
+{"tipo":"pendiente_sustituto","de","a","cantidad"} {"tipo":"pendiente_queso","activo","quesoTipo"}`;
+}
+
+async function cerebroIA(texto, estado){
+  // EJEMPLO de lo que hay que completar:
+  // const resp = await fetch('URL_DE_LA_API', { method:'POST', headers:{...}, body: JSON.stringify({
+  //   sistema: construirPrompt(estado), mensajes: estado.conversacion.concat([{rol:'usuario', texto}]) }) });
+  // const datos = await resp.json();
+  // return JSON.parse(TEXTO_DE_LA_RESPUESTA);
+  throw new Error('IA todavía no conectada');
+}
+
+async function pensar(texto){
+  const estado = { carro: S.carro, habitual: S.habitual, esperandoConfirmacion: S.esperandoConfirmacion,
+                   sustitutoPendiente: S.sustitutoPendiente, quesoPendiente: S.quesoPendiente, ultimoId: S.ultimoId, conversacion: S.conversacion.slice(-10) };
+  if (CONFIG.cerebro === 'ia'){
+    try {
+      const r = await cerebroIA(texto, estado);
+      if (r && typeof r.decir === 'string' && Array.isArray(r.acciones)) return r;
+    } catch (e){ console.warn('[Caserita] IA falló, uso modo demo:', e.message); }
+  }
+  return cerebroDemo(texto, estado);
+}
+
+/* ---------- ESTADO + guardado en el navegador ---------- */
+const S = {
+  carro: [], historial: [], habitual: [], conversacion: [],
+  esperandoConfirmacion: false, sustitutoPendiente: null, pedidoEnEspera: null, ultimoId: null, quesoPendiente: null,
+  modo: 'voz', lenta: false, fs: 20
+};
+function guardar(){
+  try { localStorage.setItem(CONFIG.claveStorage, JSON.stringify({carro:S.carro, historial:S.historial, lenta:S.lenta, fs:S.fs, modo:S.modo})); } catch(e){}
+}
+function cargar(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(CONFIG.claveStorage)); } catch(e){}
+  S.historial = (d && Array.isArray(d.historial)) ? d.historial : historialInicial();
+  S.carro = (d && Array.isArray(d.carro)) ? d.carro.filter(i => PROD[i.id]) : [];
+  S.lenta = !!(d && d.lenta); S.fs = (d && d.fs) || 20; S.modo = (d && d.modo) || 'voz';
+  S.habitual = calcularHabitual(S.historial);
+}
+
+/* ---------- aplicar acciones del cerebro ---------- */
+function aplicar(acciones){
+  let agrego = false;
+  for (const a of acciones){
+    switch (a.tipo){
+      case 'agregar': {
+        if (!PROD[a.id] || PROD[a.id].sinStock) break;
+        const ex = S.carro.find(i => i.id === a.id);
+        if (ex){ ex.cantidad = a.cantidad; if (a.nota) ex.nota = a.nota; }
+        else S.carro.push({id:a.id, cantidad:+a.cantidad || 1, nota:a.nota, nuevo:true});
+        S.sustitutoPendiente = null; S.esperandoConfirmacion = false; S.ultimoId = a.id; agrego = true; break;
+      }
+      case 'cantidad': {
+        const ex = S.carro.find(i => i.id === a.id);
+        if (ex){ ex.cantidad = +a.cantidad || ex.cantidad; if (a.nota) ex.nota = a.nota; ex.nuevo = true; S.ultimoId = a.id; agrego = true; }
+        S.esperandoConfirmacion = false; break;
+      }
+      case 'quitar': S.carro = S.carro.filter(i => i.id !== a.id); S.esperandoConfirmacion = false; break;
+      case 'pendiente_queso': S.quesoPendiente = a.activo ? {tipo: a.quesoTipo || null} : null; break;
+      case 'pendiente_sustituto': S.sustitutoPendiente = a.de ? {de:a.de, a:a.a, cantidad:a.cantidad || 1} : null; break;
+      case 'pedir_confirmacion': pedirConfirmacion(); break;
+      case 'cancelar_confirmacion': S.esperandoConfirmacion = false; break;
+      case 'confirmar': confirmarPedido(); break;
+      case 'alerta_fraude': notificarHija('⚠️ Posible intento de estafa', `Tu mamá contó algo sospechoso a la Caserita (llamada o pedido de compra). Llámala, por si acaso.`, 'alerta'); sonido('alerta'); break;
+      case 'borrar_historial': S.historial = []; S.habitual = []; break;
+    }
+  }
+  if (agrego) sonido('agregar');
+  guardar(); pintarCarro();
+}
+
+function pedirConfirmacion(){
+  if (!S.carro.length){ decir(`Su canasta está vacía, ${PERFIL.trato}. ¿Qué le pongo?`); return; }
+  const total = totalDe(S.carro);
+  S.esperandoConfirmacion = true;
+  let msg = `Son ${S.carro.length} productos, ${clp(total)} en total. Paga ${CONFIG.pago} y llega ${CONFIG.despacho}.`;
+  if (total > CONFIG.limiteAprobacion) msg += ` Como pasa de ${clp(CONFIG.limiteAprobacion)}, ${PERFIL.hija} tiene que aprobarlo.`;
+  decir(msg + ' ¿Confirma? Diga: "sí, confirmo".');
+}
+
+function confirmarPedido(){
+  if (!S.carro.length) return;
+  const items = S.carro.map(({id, cantidad, nota}) => ({id, cantidad, nota}));
+  const total = totalDe(items);
+  S.esperandoConfirmacion = false;
+  if (total > CONFIG.limiteAprobacion){
+    S.pedidoEnEspera = {items, total};
+    notificarHija('🛒 Mamá quiere hacer un pedido', `${items.length} productos · ${clp(total)}. Pasa del límite de ${clp(CONFIG.limiteAprobacion)}.`, 'espera', true);
+    decir(`Listo, le mandé el pedido a ${PERFIL.hija} para que lo apruebe. Le aviso apenas responda.`);
+  } else {
+    cerrarPedido(items, total);
+    decir(`¡Hecho, ${PERFIL.trato}! Su pedido va en camino y llega ${CONFIG.despacho}. ¡Que le vaya bonito!`);
+  }
+}
+function cerrarPedido(items, total){
+  S.historial.unshift({fecha: new Date().toISOString().slice(0,10), items, total});
+  S.habitual = calcularHabitual(S.historial);
+  S.carro = []; S.pedidoEnEspera = null;
+  notificarHija('✅ Mamá hizo su pedido', `${items.length} productos · ${clp(total)} · llega ${CONFIG.despacho}.`, 'ok');
+  sonido('confirmar'); guardar(); pintarCarro();
+}
+</script>
+
+<script>
+/* ---------- 6. OÍDO (reconocimiento de voz) ----------
+   Usa el reconocimiento de Chrome en español de Chile. Si el equipo elige otra IA para
+   reconocer voces, reemplazar escuchar()/dejarDeEscuchar() y llamar a procesar(texto) al final. */
+const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, escuchando = false, temporizador = null, textoFinal = '', burbujaProvisoria = null;
+
+function escuchar(){
+  if (!Reconocimiento){ avisar('Este navegador no reconoce la voz. Use Google Chrome, o elija "Escribiendo" o "Con fotos".'); return; }
+  speechSynthesis.cancel();
+  rec = new Reconocimiento();
+  rec.lang = 'es-CL'; rec.continuous = true; rec.interimResults = true;
+  textoFinal = '';
+  rec.onresult = ev => {
+    let provisorio = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++){
+      if (ev.results[i].isFinal) textoFinal += ev.results[i][0].transcript + ' ';
+      else provisorio += ev.results[i][0].transcript;
+    }
+    mostrarProvisorio((textoFinal + provisorio).trim());
+    clearTimeout(temporizador);
+    temporizador = setTimeout(dejarDeEscuchar, CONFIG.silencioMs); // espera la pausa de la persona
+  };
+  rec.onerror = e => { if (e.error === 'not-allowed') avisar('Hay que darle permiso al micrófono (aparece arriba en Chrome).'); };
+  rec.onend = () => {
+    const t = textoFinal.trim();
+    escuchando = false; actualizarMic(); quitarProvisorio();
+    if (t) procesar(t);
+  };
+  rec.start(); escuchando = true; actualizarMic();
+  temporizador = setTimeout(dejarDeEscuchar, 8000); // si no dice nada en 8 s, se apaga
+}
+function dejarDeEscuchar(){ clearTimeout(temporizador); if (rec && escuchando) rec.stop(); }
+function alternarMic(){ escuchando ? dejarDeEscuchar() : escuchar(); }
+
+/* ---------- 7. VOZ (la Caserita habla) ---------- */
+let vozElegida = null;
+function elegirVoz(){
+  const voces = speechSynthesis.getVoices();
+  vozElegida = ['es-CL','es-US','es-419','es-MX','es-ES'].map(l => voces.find(v => v.lang === l || v.lang.replace('_','-') === l)).find(Boolean)
+            || voces.find(v => v.lang.startsWith('es')) || null;
+}
+if ('speechSynthesis' in window){ elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+
+function hablar(texto){
+  if (!('speechSynthesis' in window) || !texto) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto.replace(/\$(\d[\d.]*)/g, (m, n) => n.replace(/\./g, '') + ' pesos'));
+  u.lang = vozElegida ? vozElegida.lang : 'es-CL';
+  if (vozElegida) u.voice = vozElegida;
+  u.rate = S.lenta ? 0.8 : 1;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- sonidos de confirmación (para personas con baja visión) ---------- */
+let ctxAudio = null;
+function sonido(tipo){
+  try {
+    ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)();
+    const notas = { agregar:[880], confirmar:[660, 990], alerta:[300, 250] }[tipo] || [700];
+    notas.forEach((f, i) => {
+      const o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+      o.frequency.value = f; o.type = 'sine'; o.connect(g); g.connect(ctxAudio.destination);
+      const t0 = ctxAudio.currentTime + i * 0.16;
+      g.gain.setValueAtTime(0.15, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
+      o.start(t0); o.stop(t0 + 0.16);
+    });
+  } catch(e){}
+}
+
+/* ---------- 8. INTERFAZ ---------- */
+const $ = s => document.querySelector(s);
+
+function burbuja(quien, texto, clase){
+  const d = document.createElement('div');
+  d.className = 'burbuja ' + quien + (clase ? ' ' + clase : '');
+  d.innerHTML = `<span class="quien">${quien === 'usuario' ? PERFIL.nombre : 'Caserita'}</span>`;
+  d.appendChild(document.createTextNode(texto));
+  $('#conversacion').appendChild(d);
+  $('#conversacion').scrollTop = 1e6;
+  return d;
+}
+function mostrarProvisorio(t){
+  if (!burbujaProvisoria){ burbujaProvisoria = burbuja('usuario', ''); burbujaProvisoria.classList.add('provisorio'); burbujaProvisoria.setAttribute('aria-hidden','true'); }
+  burbujaProvisoria.lastChild.textContent = t || '…';
+}
+function quitarProvisorio(){ if (burbujaProvisoria){ burbujaProvisoria.remove(); burbujaProvisoria = null; } }
+
+function decir(texto, clase){
+  if (!texto) return;
+  burbuja('caserita', texto, clase);
+  S.conversacion.push({rol:'caserita', texto});
+  hablar(texto);
+}
+
+async function procesar(texto){
+  texto = (texto || '').trim();
+  if (!texto) return;
+  burbuja('usuario', texto);
+  S.conversacion.push({rol:'usuario', texto});
+  const r = await pensar(texto);
+  const fraude = r.acciones.some(a => a.tipo === 'alerta_fraude');
+  if (r.decir) decir(r.decir, fraude ? 'alerta' : '');
+  aplicar(r.acciones);
+}
+
+function pintarCarro(){
+  const ul = $('#listaCarro'); ul.innerHTML = '';
+  S.carro.forEach(it => {
+    const p = PROD[it.id];
+    const li = document.createElement('li');
+    li.className = 'item' + (it.nuevo ? ' nuevo' : '');
+    li.innerHTML = `<span class="emoji" aria-hidden="true">${p.emoji}</span>
+      <span class="info"><span class="nombre"></span><br><span class="detalle"></span></span>
+      <span class="valor">${clp(p.precio * it.cantidad)}</span>
+      <button aria-label="Quitar ${p.nombre}">✕</button>`;
+    li.querySelector('.nombre').textContent = p.nombre;
+    li.querySelector('.detalle').textContent = cantidadTexto(p, it.cantidad) + (it.nota ? ' · ' + it.nota : '');
+    li.querySelector('button').onclick = () => { aplicar([{tipo:'quitar', id:it.id}]); decir(`Le saqué ${nombreVoz(p)}.`); };
+    ul.appendChild(li);
+    delete it.nuevo;
+  });
+  $('#carroVacio').hidden = S.carro.length > 0;
+  $('#total').textContent = clp(totalDe(S.carro));
+}
+
+function notificarHija(titulo, texto, tipo, conBotones){
+  const n = document.createElement('div');
+  n.className = 'notif ' + tipo;
+  n.innerHTML = `<b></b><span></span>`;
+  n.querySelector('b').textContent = titulo;
+  n.querySelector('span').textContent = texto;
+  if (conBotones){
+    const b = document.createElement('div'); b.className = 'botones';
+    b.innerHTML = `<button class="aprobar">Aprobar</button><button class="rechazar">Rechazar</button>`;
+    b.querySelector('.aprobar').onclick = () => {
+      b.remove();
+      if (S.pedidoEnEspera){ cerrarPedido(S.pedidoEnEspera.items, S.pedidoEnEspera.total);
+        decir(`¡Buenas noticias, ${PERFIL.trato}! ${PERFIL.hija} aprobó su pedido. Llega ${CONFIG.despacho}.`); }
+    };
+    b.querySelector('.rechazar').onclick = () => {
+      b.remove(); S.pedidoEnEspera = null;
+      decir(`${PERFIL.hija} prefiere conversarlo con usted antes de enviarlo. Su canasta quedó guardada.`);
+    };
+    n.appendChild(b);
+  }
+  const pant = $('#pantallaHija');
+  pant.insertBefore(n, pant.children[1] || null);
+}
+
+function avisar(msg){ const a = $('#aviso'); a.textContent = msg; a.hidden = !msg; }
+
+function cambiarModo(m){
+  S.modo = m;
+  document.querySelectorAll('.modo').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m));
+  $('#zonaVoz').hidden = m !== 'voz';
+  $('#zonaTexto').hidden = m !== 'texto';
+  $('#zonaFacil').hidden = m !== 'facil';
+  if (m === 'texto') $('#entrada').focus();
+  guardar();
+}
+
+let catActual = 'Verduras';
+function pintarFacil(){
+  const cats = [...new Set(CATALOGO.map(p => p.cat))];
+  $('#categorias').innerHTML = '';
+  cats.forEach(c => {
+    const b = document.createElement('button'); b.className = 'categoria'; b.textContent = c;
+    b.setAttribute('aria-pressed', c === catActual);
+    b.onclick = () => { catActual = c; pintarFacil(); };
+    $('#categorias').appendChild(b);
+  });
+  $('#grilla').innerHTML = '';
+  CATALOGO.filter(p => p.cat === catActual).forEach(p => {
+    const b = document.createElement('button'); b.className = 'prod';
+    b.innerHTML = `<span class="emoji" aria-hidden="true">${p.emoji}</span><span class="nombre"></span><span class="precio">${clp(p.precio)} / ${UNIDADES[p.unidad][0]}${p.sinStock ? ' · no hay hoy' : ''}</span>`;
+    b.querySelector('.nombre').textContent = p.nombre;
+    if (p.sinStock) b.disabled = true;
+    b.onclick = () => {
+      const ex = S.carro.find(i => i.id === p.id);
+      const q = ex ? ex.cantidad + (p.unidad === 'kg' ? 0.5 : 1) : (p.unidad === 'kg' ? 1 : 1);
+      aplicar([ex ? {tipo:'cantidad', id:p.id, cantidad:q} : {tipo:'agregar', id:p.id, cantidad:q}]);
+      decir(`${p.nombre}: ${cantidadTexto(p, q)}.`);
+    };
+    $('#grilla').appendChild(b);
+  });
+}
+
+function abrirHistorial(){
+  $('#chipsHabitual').innerHTML = S.habitual.length
+    ? S.habitual.map(h => `<span class="chip">${PROD[h.id].emoji} ${PROD[h.id].nombre} · ${cantidadTexto(PROD[h.id], h.cantidad)} · en ${h.frecuencia}% de sus pedidos</span>`).join('')
+    : '<span>Aún no hay suficientes pedidos para saberlo.</span>';
+  $('#listaPedidos').innerHTML = S.historial.length ? S.historial.map(p => {
+    const f = new Date(p.fecha + 'T12:00:00').toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long'});
+    return `<div class="pedido"><div class="fecha">${f} · ${clp(p.total)}</div>${p.items.map(i => PROD[i.id] ? PROD[i.id].emoji + ' ' + PROD[i.id].nombre + ' (' + cantidadTexto(PROD[i.id], i.cantidad) + ')' : '').join(' · ')}</div>`;
+  }).join('') : '<p>No hay pedidos guardados.</p>';
+  $('#dlgHistorial').showModal();
+  $('#dlgHistorial').scrollTop = 0; $('#tituloHist').focus();
+}
+
+function saludoInicial(){
+  const hoy = new Date();
+  const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  let msg = `¡Hola, ${PERFIL.trato}! `;
+  if (S.carro.length) msg += `Quedó un pedido a medias con ${S.carro.length} productos. ¿Lo terminamos o le agrega algo?`;
+  else if (hoy.getDay() === PERFIL.diaCompra) msg += `Es ${dias[hoy.getDay()]}, su día de compras. ¿Le preparo lo de siempre?`;
+  else msg += '¿Qué necesita hoy? Me puede decir "lo de siempre" o pedirme las cosas una por una.';
+  burbuja('caserita', msg);
+  S.conversacion.push({rol:'caserita', texto: msg});
+  window._saludoPendiente = msg; // se dice en voz alta con la primera interacción (Chrome bloquea el audio antes)
+}
+
+function aplicarAjustes(){
+  document.documentElement.style.setProperty('--fs', S.fs + 'px');
+  $('#btnLenta').setAttribute('aria-pressed', S.lenta);
+}
+
+/* ---------- arranque ---------- */
+cargar(); aplicarAjustes(); pintarCarro(); pintarFacil(); cambiarModo(S.modo); saludoInicial();
+if (!Reconocimiento) avisar('Para hablarle a la Caserita use Google Chrome. Igual puede escribir o elegir con fotos.');
+
+$('#btnMic').onclick = () => {
+  if (window._saludoPendiente){ hablar(window._saludoPendiente); window._saludoPendiente = null; return; }
+  alternarMic();
+};
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && S.modo === 'voz' && !['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName) && !$('#dlgHistorial').open){
+    e.preventDefault(); $('#btnMic').click();
+  }
+});
+document.querySelectorAll('.modo').forEach(b => b.onclick = () => cambiarModo(b.dataset.modo));
+$('#zonaTexto').onsubmit = e => { e.preventDefault(); const v = $('#entrada').value; $('#entrada').value = ''; procesar(v); };
+document.querySelectorAll('.atajo').forEach(b => b.onclick = () => procesar(b.dataset.frase));
+$('#btnTerminar').onclick = () => procesar('eso es todo');
+$('#btnHistorial').onclick = abrirHistorial;
+$('#cerrarHist').onclick = () => $('#dlgHistorial').close();
+$('#btnLenta').onclick = () => { S.lenta = !S.lenta; aplicarAjustes(); guardar(); decir(S.lenta ? 'Ya, le hablo más lentito.' : 'Ya, le hablo a velocidad normal.'); };
+$('#btnLetraMas').onclick = () => { S.fs = Math.min(30, S.fs + 2); aplicarAjustes(); guardar(); };
+$('#btnLetraMenos').onclick = () => { S.fs = Math.max(16, S.fs - 2); aplicarAjustes(); guardar(); };
+$('#btnReiniciar').onclick = () => {
+  if (!confirmarReinicio()) return;
+  try { localStorage.removeItem(CONFIG.claveStorage); } catch(e){}
+  location.reload();
+};
+function confirmarReinicio(){ return true; } // sin diálogos del navegador: reinicia directo
+</script>
+</body>
+</html>
