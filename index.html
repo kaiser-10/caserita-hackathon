@@ -29,7 +29,7 @@
   .btn-sec[aria-pressed="true"]{background:#FCD34D;border-color:#FCD34D;color:#1B1B1B}
 
   main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:1.2rem;padding:1.2rem;max-width:1300px;margin:auto}
-  @media (max-width:950px){main{grid-template-columns:1fr}}
+  @media (max-width:950px){main{grid-template-columns:minmax(0,1fr)}}
 
   .tarjeta{background:var(--blanco);border:2px solid var(--borde);border-radius:20px;padding:1rem 1.2rem}
   h2{margin:.2rem 0 .7rem;font-size:1.25rem}
@@ -76,7 +76,9 @@
   .prod .emoji{font-size:2.8rem;display:block}
   .prod .nombre{font-weight:800;display:block}
   .prod .precio{color:var(--gris);font-size:.95rem}
-  .prod.sin-stock{opacity:.6}
+  .prod.sin-stock{background:#F9FAFB}
+  .prod.sin-stock .nombre{color:#4B5563}
+  .prod.sin-stock .emoji{filter:grayscale(1);opacity:.7}
 
   .carro ul{list-style:none;margin:0;padding:0;max-height:430px;overflow-y:auto}
   .item{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px dashed var(--borde)}
@@ -153,6 +155,50 @@
   dialog.listo .btn-prim{width:100%;font-size:1.3rem}
   .emoji svg{width:1em;height:1em;vertical-align:-.1em}
   #btnMic{margin-bottom:.3rem}
+  .tel-vacio{color:#4B5563;font-size:.95rem;text-align:center;margin:auto .6rem;line-height:1.5}
+  .mic-barra{display:none;flex-shrink:0;width:68px;height:68px;border-radius:50%;border:none;background:var(--naranjo);color:#fff;font-size:2rem;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+  .mic-barra.escuchando{background:var(--alerta);animation:pulso 1.2s infinite}
+  dialog.bienvenida{max-width:620px}
+  dialog.bienvenida .check{font-size:3.5rem;text-align:center}
+  dialog.bienvenida h2{text-align:center;font-size:1.5rem}
+  .pasos{font-size:1.15rem;padding-left:1.4rem;line-height:1.5}
+  .pasos li{margin:.4rem 0}
+  .pregunta{border-top:1px solid var(--borde);padding-top:.6rem;margin-top:.6rem}
+  .pregunta p{font-size:1.15rem;margin:.2rem 0 .5rem}
+  .si-no{display:flex;gap:.6rem}
+  .opcion{flex:1;min-height:60px;border-radius:14px;border:3px solid var(--verde);background:#fff;color:var(--verde);font-weight:800;font-size:1.1rem}
+  .opcion[aria-pressed="true"]{background:var(--verde);color:#fff}
+  .nota{color:#4B5563;font-size:.95rem}
+  dialog.bienvenida .btn-prim{width:100%;font-size:1.3rem;margin-top:.4rem}
+
+  /* --- Celular: el micrófono siempre a mano en la barra de abajo --- */
+  @media (max-width: 700px){
+    body.modo-voz .mic-barra{display:inline-block}
+    body.modo-voz .zona-voz{display:none}
+    main{padding:.8rem;gap:.8rem}
+    header{padding:.6rem .9rem}
+    .logo{font-size:1.35rem}
+    .ultimo{font-size:1.2rem}
+    .barra-fija{flex-wrap:nowrap;gap:.45rem;padding:.5rem .6rem;overflow:hidden}
+    .barra-fija .largo{display:none}
+    .barra-fija .resumen{min-width:0;font-size:.85rem;line-height:1.25;overflow:hidden}
+    .barra-fija .resumen .cant{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .barra-fija .resumen strong{font-size:1.15rem;display:block}
+    .barra-fija .btn-prim{padding:.4rem .7rem;font-size:1rem;min-height:60px;white-space:nowrap;flex-shrink:0}
+    .mic-barra{width:60px;height:60px;font-size:1.8rem}
+    .btn-deshacer{min-height:60px;min-width:50px;padding:.3rem .4rem;font-size:1.4rem;flex-shrink:0}
+    body{padding-bottom:100px}
+    .telefono{max-width:340px;margin:auto}
+  }
+  @media (max-width: 430px){
+    .barra-fija{flex-wrap:wrap;row-gap:.35rem}
+    .barra-fija .resumen{order:-1;flex-basis:100%;display:flex;justify-content:space-between;align-items:baseline;font-size:1rem}
+    .barra-fija .resumen .cant{display:inline}
+    .barra-fija .resumen strong{display:inline;font-size:1.3rem}
+    .barra-fija .btn-prim{flex:1}
+    body{padding-bottom:150px}
+  }
+  .item .nombre{overflow-wrap:anywhere}
   @media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important;scroll-behavior:auto !important} }
 </style>
 </head>
@@ -226,6 +272,7 @@
       <div class="telefono" aria-label="Celular de Carolina, la hija">
         <div class="pantalla" id="pantallaHija">
           <div class="barra">📱 Celular de Carolina (hija)</div>
+          <p class="tel-vacio" id="telVacio">Aquí le llegan a Carolina los avisos de las compras de su mamá: pedidos hechos, pedidos para aprobar y alertas de posibles estafas.</p>
         </div>
       </div>
       <p class="leyenda">Así ve la familia los avisos (con permiso de la señora Rosa).</p>
@@ -234,9 +281,10 @@
 </main>
 
 <div class="barra-fija" id="barraFija">
+  <button class="mic-barra" id="btnMicBarra" aria-label="Apretar para hablar">🎤</button>
   <span class="resumen" id="resumenBarra">🧺 Su canasta está vacía</span>
-  <button class="btn-deshacer" id="btnDeshacer" hidden>↩ Deshacer</button>
-  <button class="btn-prim" id="btnTerminar">✅ Terminar pedido</button>
+  <button class="btn-deshacer" id="btnDeshacer" aria-label="Deshacer" hidden>↩<span class="largo"> Deshacer</span></button>
+  <button class="btn-prim" id="btnTerminar">✅ Terminar<span class="largo"> pedido</span></button>
 </div>
 
 <dialog id="dlgAjustes" aria-labelledby="tituloAjustes">
@@ -245,9 +293,37 @@
     <button class="btn-ajuste" id="btnLetraMas">🔠 Letra más grande</button>
     <button class="btn-ajuste" id="btnLetraMenos">🔡 Letra más chica</button>
     <button class="btn-ajuste" id="btnLenta" aria-pressed="false">🐢 Hablar más lento</button>
+    <button class="btn-ajuste" id="btnPermHist" aria-pressed="true">📋 Guardar mis compras para recordar "lo de siempre"</button>
+    <button class="btn-ajuste" id="btnPermAvisos" aria-pressed="true">📱 Avisarle a Carolina de mis pedidos</button>
     <button class="btn-ajuste peligro" id="btnReiniciar">↺ Reiniciar demo (borra la canasta y el historial nuevo)</button>
   </div>
   <p><button class="btn-prim" id="cerrarAjustes">Listo</button></p>
+</dialog>
+
+<dialog id="dlgBienvenida" class="bienvenida" aria-labelledby="tituloBienv">
+  <div class="check" aria-hidden="true">🥬</div>
+  <h2 id="tituloBienv" tabindex="-1">¡Bienvenida a la Caserita, señora Rosa!</h2>
+  <ol class="pasos">
+    <li><span aria-hidden="true">🎤</span> Apriete el botón naranjo y dígame lo que necesita, como en la feria.</li>
+    <li><span aria-hidden="true">👂</span> Yo le repito lo que entendí, y usted me corrige si me equivoco.</li>
+    <li><span aria-hidden="true">✅</span> Nada se compra hasta que usted diga "sí, confirmo".</li>
+  </ol>
+  <div class="pregunta">
+    <p>📋 ¿Guardo sus compras para recordar <b>"lo de siempre"</b>?</p>
+    <div class="si-no" role="group" aria-label="Guardar compras">
+      <button class="opcion" data-perm="historial" data-valor="si" aria-pressed="true">Sí, guárdelas</button>
+      <button class="opcion" data-perm="historial" data-valor="no" aria-pressed="false">No, gracias</button>
+    </div>
+  </div>
+  <div class="pregunta">
+    <p>📱 ¿Le aviso a <b>Carolina</b>, su hija, cuando haga un pedido?</p>
+    <div class="si-no" role="group" aria-label="Avisos a la hija">
+      <button class="opcion" data-perm="avisos" data-valor="si" aria-pressed="true">Sí, avísele</button>
+      <button class="opcion" data-perm="avisos" data-valor="no" aria-pressed="false">No, gracias</button>
+    </div>
+  </div>
+  <p class="nota">Puede cambiar esto cuando quiera en ⚙️ Ajustes. No guardo grabaciones de su voz.</p>
+  <button class="btn-prim" id="btnEmpezar">Empezar a comprar</button>
 </dialog>
 
 <dialog id="dlgListo" class="listo" aria-labelledby="listoTitulo">
@@ -530,7 +606,7 @@ function cerebroDemo(textoOriginal, estado){
 
   // Seguridad primero: posibles estafas
   if (/me llamaron|del banco|mi clave|la clave|codigo que me llego|tarjeta de regalo|gift ?card|me pidieron que comprara|gane un premio|transferir/.test(t)){
-    return { decir: `${PERFIL.trato[0].toUpperCase() + PERFIL.trato.slice(1)}, cuidado: eso suena a estafa. Ni el banco ni nadie le va a pedir que compre cosas o que dé su clave por teléfono. No compre nada y corte. Le aviso a ${PERFIL.hija} para que la llame.`,
+    return { decir: `${PERFIL.trato[0].toUpperCase() + PERFIL.trato.slice(1)}, cuidado: eso suena a estafa. Ni el banco ni nadie le va a pedir que compre cosas o que dé su clave por teléfono. No compre nada y corte. ${estado.avisosHija === false ? 'Si tiene dudas, llame a alguien de confianza.' : 'Le aviso a ' + PERFIL.hija + ' para que la llame.'}`,
       acciones:[{tipo:'alerta_fraude'}] };
   }
 
@@ -601,6 +677,9 @@ function cerebroDemo(textoOriginal, estado){
 
   // "Lo de siempre"
   if (/lo de siempre|lo mismo de siempre|lo mesmo|lo de todas las semanas|lo de la otra vez|lo mismo de la otra vez|lo mismo que la otra vez|lo de cada semana|lo de costumbre|lo normal|lo mismo del (jueves|otro dia)|lo mismo de la semana pasada|lo de toda la vida|lo de siempre no mas/.test(t)){
+    if (estado.guardaHistorial === false || !estado.habitual.length){
+      return { decir:`Todavía no sé qué es lo de siempre, ${PERFIL.trato}, porque ${estado.guardaHistorial === false ? 'usted prefirió que no guarde sus compras' : 'aún no tengo sus compras anteriores'}. Dígame qué necesita y se lo anoto.`, acciones:[] };
+    }
     const nuevos = estado.habitual.filter(h => !carroIds.has(h.id));
     nuevos.forEach(h => { acc.push({tipo:'agregar', id:h.id, cantidad:h.cantidad}); carroIds.add(h.id); });
     if (nuevos.length) frases.push(`Le agregué lo de siempre: ${listaHablada(nuevos.map(h => nombreVoz(PROD[h.id])))}.`);
@@ -746,7 +825,7 @@ async function cerebroIA(texto, estado){
 }
 
 async function pensar(texto){
-  const estado = { carro: S.carro, habitual: S.habitual, esperandoConfirmacion: S.esperandoConfirmacion,
+  const estado = { carro: S.carro, habitual: S.habitual, avisosHija: avisosActivos(), guardaHistorial: !(S.permiso && S.permiso.historial === false), esperandoConfirmacion: S.esperandoConfirmacion,
                    sustitutoPendiente: S.sustitutoPendiente, quesoPendiente: S.quesoPendiente, ultimoId: S.ultimoId, conversacion: S.conversacion.slice(-10) };
   if (CONFIG.cerebro === 'ia'){
     try {
@@ -761,10 +840,11 @@ async function pensar(texto){
 const S = {
   carro: [], historial: [], habitual: [], conversacion: [],
   esperandoConfirmacion: false, sustitutoPendiente: null, pedidoEnEspera: null, ultimoId: null, quesoPendiente: null, pila: [], ultimoDicho: '',
-  modo: 'voz', lenta: false, fs: 20
+  modo: 'voz', lenta: false, fs: 20,
+  permiso: null // { historial: true/false, avisos: true/false } — lo decide la persona en la bienvenida
 };
 function guardar(){
-  try { localStorage.setItem(CONFIG.claveStorage, JSON.stringify({carro:S.carro, historial:S.historial, lenta:S.lenta, fs:S.fs, modo:S.modo})); } catch(e){}
+  try { localStorage.setItem(CONFIG.claveStorage, JSON.stringify({carro:S.carro, historial: S.permiso && S.permiso.historial === false ? [] : S.historial, lenta:S.lenta, fs:S.fs, modo:S.modo, permiso:S.permiso})); } catch(e){}
 }
 function cargar(){
   let d = null;
@@ -772,7 +852,14 @@ function cargar(){
   S.historial = (d && Array.isArray(d.historial)) ? d.historial : historialInicial();
   S.carro = (d && Array.isArray(d.carro)) ? d.carro.filter(i => PROD[i.id]) : [];
   S.lenta = !!(d && d.lenta); S.fs = (d && d.fs) || 20; S.modo = (d && ['voz','texto'].includes(d.modo)) ? d.modo : 'voz';
-  S.habitual = calcularHabitual(S.historial);
+  S.permiso = (d && d.permiso) || null;
+  recalcularHabitual();
+}
+function recalcularHabitual(){
+  S.habitual = (S.permiso && S.permiso.historial === false) ? [] : calcularHabitual(S.historial);
+}
+function avisosActivos(){ return !(S.permiso && S.permiso.avisos === false); }
+function _finCargar(){
 }
 
 /* ---------- aplicar acciones del cerebro ---------- */
@@ -816,7 +903,7 @@ function pedirConfirmacion(){
   const total = totalDe(S.carro);
   S.esperandoConfirmacion = true;
   let msg = `Son ${S.carro.length} productos, ${clp(total)} en total. Paga ${CONFIG.pago} y llega ${CONFIG.despacho}.`;
-  if (total > CONFIG.limiteAprobacion) msg += ` Como pasa de ${clp(CONFIG.limiteAprobacion)}, ${PERFIL.hija} tiene que aprobarlo.`;
+  if (total > CONFIG.limiteAprobacion && avisosActivos()) msg += ` Como pasa de ${clp(CONFIG.limiteAprobacion)}, ${PERFIL.hija} tiene que aprobarlo.`;
   decir(msg + ' ¿Confirma? Diga: "sí, confirmo".');
 }
 
@@ -825,7 +912,7 @@ function confirmarPedido(){
   const items = S.carro.map(({id, cantidad, nota}) => ({id, cantidad, nota}));
   const total = totalDe(items);
   S.esperandoConfirmacion = false;
-  if (total > CONFIG.limiteAprobacion){
+  if (total > CONFIG.limiteAprobacion && avisosActivos()){
     S.pedidoEnEspera = {items, total};
     notificarHija('🛒 Mamá quiere hacer un pedido', `${items.length} productos · ${clp(total)}. Pasa del límite de ${clp(CONFIG.limiteAprobacion)}.`, 'espera', true);
     decir(`Listo, le mandé el pedido a ${PERFIL.hija} para que lo apruebe. Le aviso apenas responda.`);
@@ -835,8 +922,8 @@ function confirmarPedido(){
   }
 }
 function cerrarPedido(items, total){
-  S.historial.unshift({fecha: new Date().toISOString().slice(0,10), items, total});
-  S.habitual = calcularHabitual(S.historial);
+  if (!(S.permiso && S.permiso.historial === false)) S.historial.unshift({fecha: new Date().toISOString().slice(0,10), items, total});
+  recalcularHabitual();
   S.carro = []; S.pedidoEnEspera = null;
   notificarHija('✅ Mamá hizo su pedido', `${items.length} productos · ${clp(total)} · llega ${CONFIG.despacho}.`, 'ok');
   S.pila = [];
@@ -884,6 +971,7 @@ function dejarDeEscuchar(){ clearTimeout(temporizador); if (rec && escuchando) r
 function actualizarMic(){
   const b = $('#btnMic');
   b.classList.toggle('escuchando', escuchando);
+  const mb = document.getElementById('btnMicBarra'); if (mb){ mb.classList.toggle('escuchando', escuchando); mb.setAttribute('aria-label', b.getAttribute('aria-label')); }
   b.setAttribute('aria-label', escuchando ? 'Dejar de escuchar' : 'Apretar para hablar');
   if (escuchando) ponerEstado('escuchando');
   else if (!S.procesando) ponerEstado('listo');
@@ -986,6 +1074,7 @@ async function procesar(texto){
   const fraude = r.acciones.some(a => a.tipo === 'alerta_fraude');
   if (r.decir) decir(r.decir, fraude ? 'alerta' : '');
   else ponerEstado('listo');
+  if (window.innerWidth <= 700 && r.decir) $('#ultimo').scrollIntoView({behavior:'smooth', block:'center'});
   aplicar(r.acciones);
   if (!('speechSynthesis' in window)) ponerEstado('listo');
 }
@@ -1010,7 +1099,7 @@ function pintarCarro(){
   if (document.getElementById('grilla')) pintarFacil();
   $('#total').textContent = clp(totalDe(S.carro));
   const n = S.carro.length;
-  $('#resumenBarra').innerHTML = n ? `🧺 ${n} ${n === 1 ? 'producto' : 'productos'} · <strong>${clp(totalDe(S.carro))}</strong>` : '🧺 Su canasta está vacía';
+  $('#resumenBarra').innerHTML = n ? `<span class="cant">🧺 ${n} ${n === 1 ? 'producto' : 'productos'}</span><span class="largo"> ·</span> <strong>${clp(totalDe(S.carro))}</strong>` : '🧺 Canasta vacía';
   $('#btnDeshacer').hidden = !S.pila.length;
 }
 
@@ -1032,6 +1121,8 @@ function mostrarListo(items, total){
 }
 
 function notificarHija(titulo, texto, tipo, conBotones){
+  if (!avisosActivos()) return;
+  const vacio = document.getElementById('telVacio'); if (vacio) vacio.hidden = true;
   const n = document.createElement('div');
   n.className = 'notif ' + tipo;
   n.innerHTML = `<b></b><span></span>`;
@@ -1063,6 +1154,7 @@ function cambiarModo(m){
   $('#zonaVoz').hidden = m !== 'voz';
   $('#zonaTexto').hidden = m !== 'texto';
   if (m === 'texto') $('#entrada').focus();
+  document.body.classList.toggle('modo-voz', m === 'voz');
   ponerEstado('listo');
   guardar();
 }
@@ -1127,7 +1219,7 @@ function mostrarCategoria(cat, idDestacar){
 function abrirHistorial(){
   $('#chipsHabitual').innerHTML = S.habitual.length
     ? S.habitual.map(h => `<span class="chip">${PROD[h.id].emoji} ${PROD[h.id].nombre} · ${cantidadTexto(PROD[h.id], h.cantidad)} · en ${h.frecuencia}% de sus pedidos</span>`).join('')
-    : '<span>Aún no hay suficientes pedidos para saberlo.</span>';
+    : (S.permiso && S.permiso.historial === false ? '<span>Usted eligió que no guarde sus compras. Puede cambiarlo en ⚙️ Ajustes.</span>' : '<span>Aún no hay suficientes pedidos para saberlo.</span>');
   $('#listaPedidos').innerHTML = S.historial.length ? S.historial.map(p => {
     const f = new Date(p.fecha + 'T12:00:00').toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long'});
     return `<div class="pedido"><div class="fecha">${f} · ${clp(p.total)}</div>${p.items.map(i => PROD[i.id] ? PROD[i.id].emoji + ' ' + PROD[i.id].nombre + ' (' + cantidadTexto(PROD[i.id], i.cantidad) + ')' : '').join(' · ')}</div>`;
@@ -1155,9 +1247,48 @@ function aplicarAjustes(){
 }
 
 /* ---------- arranque ---------- */
-cargar(); if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) S.modo = 'texto'; aplicarAjustes(); pintarCarro(); pintarFacil(); cambiarModo(S.modo); saludoInicial();
+cargar(); _finCargar(); if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) S.modo = 'texto'; aplicarAjustes(); pintarCarro(); pintarFacil(); cambiarModo(S.modo); saludoInicial();
 if (!Reconocimiento) avisar('Para hablarle a la Caserita use Google Chrome. Igual puede escribirle.');
 
+function abrirBienvenida(){
+  const p = S.permiso || {historial:true, avisos:true};
+  document.querySelectorAll('.opcion').forEach(b => b.setAttribute('aria-pressed', (p[b.dataset.perm] !== false) === (b.dataset.valor === 'si')));
+  $('#dlgBienvenida').showModal(); $('#tituloBienv').focus();
+}
+document.querySelectorAll('.opcion').forEach(b => b.onclick = () => {
+  document.querySelectorAll(`.opcion[data-perm="${b.dataset.perm}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('#btnEmpezar').onclick = () => {
+  const val = k => document.querySelector(`.opcion[data-perm="${k}"][aria-pressed="true"]`).dataset.valor === 'si';
+  S.permiso = { historial: val('historial'), avisos: val('avisos') };
+  if (!S.permiso.historial) S.historial = [];
+  recalcularHabitual(); guardar(); pintarPermisos(); pintarTelefono();
+  $('#dlgBienvenida').close();
+  if (window._saludoPendiente){ hablar(window._saludoPendiente); window._saludoPendiente = null; }
+};
+function pintarPermisos(){
+  const p = S.permiso || {historial:true, avisos:true};
+  $('#btnPermHist').setAttribute('aria-pressed', p.historial !== false);
+  $('#btnPermAvisos').setAttribute('aria-pressed', p.avisos !== false);
+}
+function pintarTelefono(){
+  const v = $('#telVacio');
+  if (!avisosActivos()){ v.hidden = false; v.textContent = 'La señora Rosa eligió no enviar avisos a Carolina. Se puede cambiar en ⚙️ Ajustes.'; }
+  else if (!document.querySelector('#pantallaHija .notif')){ v.hidden = false; v.textContent = 'Aquí le llegan a Carolina los avisos de las compras de su mamá: pedidos hechos, pedidos para aprobar y alertas de posibles estafas.'; }
+}
+$('#btnPermHist').onclick = () => {
+  S.permiso = Object.assign({historial:true, avisos:true}, S.permiso); S.permiso.historial = !S.permiso.historial;
+  if (!S.permiso.historial) S.historial = []; else if (!S.historial.length) S.historial = historialInicial();
+  recalcularHabitual(); guardar(); pintarPermisos();
+};
+$('#btnPermAvisos').onclick = () => {
+  S.permiso = Object.assign({historial:true, avisos:true}, S.permiso); S.permiso.avisos = !S.permiso.avisos;
+  guardar(); pintarPermisos(); pintarTelefono();
+};
+pintarPermisos(); pintarTelefono();
+if (!S.permiso) abrirBienvenida();
+
+$('#btnMicBarra').onclick = () => $('#btnMic').click();
 $('#btnMic').onclick = () => {
   if (window._saludoPendiente){ hablar(window._saludoPendiente); window._saludoPendiente = null; return; }
   alternarMic();
