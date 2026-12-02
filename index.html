@@ -699,17 +699,10 @@ Acciones válidas: {"tipo":"agregar","id","cantidad","nota"?} {"tipo":"quitar","
 Si pregunta qué tienes de algo, usa mostrar_categoria; si pregunta un precio o si tienes un producto, responde y usa mostrar_producto sin agregarlo.`;
 }
 
-// Id de sesión del servicio de voz (uno por pestaña).
-let sesionIA = null;
-function idSesionIA(){
-  if (sesionIA) return sesionIA;
-  try { sesionIA = sessionStorage.getItem('caserita-sesion-ia'); } catch(e){}
-  if (!sesionIA){
-    sesionIA = 'web-' + Math.random().toString(36).slice(2, 10);
-    try { sessionStorage.setItem('caserita-sesion-ia', sesionIA); } catch(e){}
-  }
-  return sesionIA;
-}
+// Id de sesión del servicio de voz: uno nuevo en cada carga de página, así "Reiniciar demo" (que recarga)
+// también empieza una conversación limpia en el servicio. La canasta igual se sincroniza desde esta página.
+const sesionIA = 'web-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+function idSesionIA(){ return sesionIA; }
 
 // Acciones del servicio que esta página sabe aplicar (ver aplicar()).
 const ACCIONES_WEB = new Set(['agregar','cantidad','quitar','mostrar_categoria','mostrar_producto','confirmar','alerta_fraude']);
