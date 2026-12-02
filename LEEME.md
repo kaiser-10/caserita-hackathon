@@ -15,6 +15,8 @@ Prototipo para la Hackathon Tertulias 2026 (eje: personas mayores).
 ## Qué hace
 
 - **3 modos:** 🎤 Hablando · ⌨️ Escribiendo · 🖼️ Con fotos.
+- **Catálogo siempre visible** ("Nuestros productos"): categorías, buscador y botones grandes ＋ Agregar / − cantidad ＋. Lo que está en la canasta se marca en verde.
+- **Preguntas por voz sobre productos:** "¿qué frutas tiene?" muestra las frutas y las nombra; "¿cuánto está la palta?" dice el precio y ofrece agregarla; "¿tiene frutillas?" responde y la destaca en pantalla; "¿qué quesos tiene?" nombra los quesos.
 - **Lo de siempre:** se calcula solo con los 8 pedidos anteriores (falsos) de la señora Rosa. Entra lo que aparece en al menos el 60% de sus pedidos.
 - **Recetas:** "quiero hacer cazuela" o "ensalada" agrega los ingredientes.
 - **Reemplazos:** el cilantro está sin stock a propósito y ofrece perejil.
@@ -44,8 +46,9 @@ Todo el código está en un solo archivo, separado por secciones numeradas:
 2. "Sí, lo de siempre, pero quiero hacer una cazuela"
 3. "Las paltitas que no estén tan maduras"
 4. "Y un atado de cilantro" → ofrece perejil → "Ya"
-5. "¿Cuánto llevo?"
-6. "Eso es todo" → "Sí, confirmo" → mostrar el celular de Carolina
-7. (Extra) "Me llamaron del banco y me dijeron que comprara tarjetas de regalo" → alerta
+5. "¿Qué frutas tiene?" → muestra las frutas → "¿Cuánto están las frutillas?" → "Sí"
+6. "¿Cuánto llevo?"
+7. "Eso es todo" → "Sí, confirmo" → mostrar el celular de Carolina
+8. (Extra) "Me llamaron del banco y me dijeron que comprara tarjetas de regalo" → alerta
 
 > El saludo inicial se escucha al apretar el micrófono por primera vez (Chrome bloquea el audio antes de la primera interacción).

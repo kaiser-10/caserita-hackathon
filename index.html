@@ -65,12 +65,21 @@
   .categorias{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.6rem}
   .categoria{border:2px solid var(--verde);background:#fff;color:var(--verde);border-radius:999px;padding:.3rem .9rem;font-weight:700;min-height:48px}
   .categoria[aria-pressed="true"]{background:var(--verde);color:#fff}
-  .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
-  .prod{border:2px solid var(--borde);background:#fff;border-radius:16px;padding:.6rem;text-align:center;min-height:150px}
+  .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:.6rem}
+  .buscador{width:100%;font-size:1.15rem;padding:.7rem 1rem;border:3px solid var(--borde);border-radius:14px;margin-bottom:.7rem;min-height:56px}
+  .prod{border:2px solid var(--borde);background:#fff;border-radius:16px;padding:.6rem;text-align:center;min-height:150px;display:flex;flex-direction:column;gap:.3rem}
+  .prod.en-carro{border-color:var(--verde);background:var(--verde-claro)}
+  .prod.destacado{animation:destaque 2s}
+  @keyframes destaque{0%,60%{box-shadow:0 0 0 6px #FCD34D}100%{box-shadow:none}}
+  .prod .agregar{margin-top:auto;background:var(--verde);color:#fff;border:none;border-radius:12px;min-height:52px;font-weight:800;font-size:1.05rem}
+  .prod .control{margin-top:auto;display:flex;flex-wrap:wrap;gap:.35rem}
+  .prod .control button{flex:1;background:#fff;border:3px solid var(--verde);color:var(--verde);border-radius:12px;min-width:52px;min-height:52px;font-size:1.4rem;font-weight:900}
+  .prod .control span{order:-1;width:100%;font-weight:800;font-size:1rem;color:var(--verde)}
+  .prod .agotado{margin-top:auto;color:var(--alerta);font-weight:800}
   .prod .emoji{font-size:2.8rem;display:block}
   .prod .nombre{font-weight:800;display:block}
   .prod .precio{color:var(--gris);font-size:.95rem}
-  .prod[disabled]{opacity:.45;cursor:not-allowed}
+  .prod.sin-stock{opacity:.6}
 
   .carro ul{list-style:none;margin:0;padding:0;max-height:430px;overflow-y:auto}
   .item{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px dashed var(--borde)}
@@ -160,9 +169,15 @@
           <button class="atajo" data-frase="quiero hacer ensalada"><span>🥗</span>Para ensalada</button>
           <button class="atajo" data-frase="eso es todo"><span>✅</span>Terminar pedido</button>
         </div>
-        <div class="categorias" id="categorias" role="group" aria-label="Categorías"></div>
-        <div class="grilla" id="grilla"></div>
       </div>
+    </div>
+
+    <div class="tarjeta" id="catalogo" style="margin-top:1.2rem">
+      <h2>🛒 Nuestros productos</h2>
+      <label for="buscador" class="sr-only">Buscar producto</label>
+      <input id="buscador" class="buscador" autocomplete="off" placeholder="🔍 Buscar: papas, queso, pan...">
+      <div class="categorias" id="categorias" role="group" aria-label="Categorías"></div>
+      <div class="grilla" id="grilla"></div>
     </div>
   </section>
 
@@ -446,10 +461,43 @@ function cerebroDemo(textoOriginal, estado){
     if (SI.test(t) && !NO.test(t)){
       return { decir:`Listo, le puse ${queLleva(pa, s.cantidad)}.`, acciones:[{tipo:'agregar', id:s.a, cantidad:s.cantidad}] };
     }
-    if (NO.test(t)) return { decir:'Bueno, no le pongo nada en vez. ¿Algo más?', acciones:[{tipo:'pendiente_sustituto', de:null}] };
+    if (NO.test(t)) return { decir: s.de === 'oferta' ? 'Bueno, no se lo pongo. ¿Algo más?' : 'Bueno, no le pongo nada en vez. ¿Algo más?', acciones:[{tipo:'pendiente_sustituto', de:null}] };
   }
 
   const frases = [];
+
+  // Preguntas sobre el catálogo: "¿qué frutas tiene?", "¿cuánto está la palta?", "¿tiene frutillas?"
+  const CATS = [['Verduras',/ verduras? /],['Frutas',/ frutas? /],['Pan',/ pan(es)? | panaderia /],['Lácteos',/ lacteos? | quesos /],['Almacén',/ almacen | abarrotes? /]];
+  const preguntaCat = /(que|cuales|cuantas|cuantos) .*(tiene|hay|venden?|tienen)|muestre|muestreme|mostrar|quiero ver|ver (las|los)|que tiene de/.test(t);
+  const catPedida = CATS.find(([, re]) => re.test(t));
+  if (preguntaCat && / quesos? /.test(t)){
+    return { decir:'Tengo queso gauda, mantecoso y chanco, laminados o en trozo, y también queso de cabra y queso fresco. Se los muestro en la pantalla. ¿Cuál le pongo?',
+             acciones:[{tipo:'mostrar_producto', id:'queso_gauda_lam'},{tipo:'pendiente_queso', activo:true, quesoTipo:null}] };
+  }
+  if (preguntaCat && catPedida && !/(kilo|medio|docena|dos |tres )/.test(t)){
+    const c = catPedida[0], ps = CATALOGO.filter(p => p.cat === c && !p.sinStock);
+    const nombres = [...new Set(ps.map(p => p.queso ? 'quesos' : nombreVoz(p)))];
+    return { decir:`Le muestro ${{Verduras:'las verduras', Frutas:'las frutas', Pan:'el pan', 'Lácteos':'los lácteos', 'Almacén':'el almacén'}[c]} en la pantalla. Tengo ${listaHablada(nombres.slice(0, 6))}${nombres.length > 6 ? ', y más cositas que puede ver ahí' : ''}. ¿Qué le pongo?`,
+             acciones:[{tipo:'mostrar_categoria', cat:c}] };
+  }
+  if (/que (tiene|vende|hay)( | para )?(hoy )?$|que cosas (tiene|vende)|que productos/.test(t) && !buscarProductos(t).length){
+    return { decir:'Tengo verduras, frutas, pan, lácteos y cosas de almacén. Se las muestro abajo en la pantalla. ¿Qué le interesa?', acciones:[{tipo:'mostrar_categoria', cat:'Verduras'}] };
+  }
+  const prodsPreg = buscarProductos(t);
+  if (/cuanto (esta|cuesta|sale|vale|estan|cuestan|salen|valen)|a cuanto|que precio|precio de|precio del/.test(t) && prodsPreg.length){
+    const partes = prodsPreg.map(e => e.p.sinStock ? `${nombreVoz(e.p)} no me queda hoy` : `${nombreVoz(e.p)} a ${clp(e.p.precio)} ${e.p.unidad === 'kg' ? 'el kilo' : 'por ' + UNIDADES[e.p.unidad][0]}`);
+    const ult = prodsPreg[prodsPreg.length - 1].p;
+    const acc2 = [{tipo:'mostrar_producto', id:ult.id}];
+    if (!ult.sinStock && !carroIds.has(ult.id)) acc2.push({tipo:'pendiente_sustituto', de:'oferta', a:ult.id, cantidad:1});
+    return { decir:`${partes.join('. ')[0].toUpperCase() + partes.join('. ').slice(1)}.${acc2.length > 1 ? ' ¿Le pongo?' : ''}`, acciones:acc2 };
+  }
+  if (/(tiene|tienen|hay|venden?) /.test(t) && /^ (y )?(tiene|tienen|hay|venden?|usted tiene|ustedes tienen) /.test(t) && prodsPreg.length === 1){
+    const p = prodsPreg[0].p;
+    if (p.sinStock){ const sus = PROD[p.sustituto];
+      return { decir:`Hoy no me queda ${nombreVoz(p)}, pero tengo ${nombreVoz(sus)}. ¿Le pongo?`, acciones:[{tipo:'mostrar_producto', id:sus.id},{tipo:'pendiente_sustituto', de:p.id, a:sus.id, cantidad:1}] }; }
+    return { decir:`Sí, tengo ${nombreVoz(p)} a ${clp(p.precio)} ${p.unidad === 'kg' ? 'el kilo' : 'por ' + UNIDADES[p.unidad][0]}. Mírelo en la pantalla. ¿Le pongo?`,
+             acciones:[{tipo:'mostrar_producto', id:p.id},{tipo:'pendiente_sustituto', de:'oferta', a:p.id, cantidad:1}] };
+  }
 
   // Quesos (se entienden aparte porque "queso" solo es ambiguo)
   const rq = entenderQueso(t, estado);
@@ -587,7 +635,9 @@ RESPONDE SOLO CON JSON, sin texto extra:
 {"decir": "lo que dirás en voz alta", "acciones": [ ... ]}
 Acciones válidas: {"tipo":"agregar","id","cantidad","nota"?} {"tipo":"quitar","id"} {"tipo":"cantidad","id","cantidad","nota"?}
 {"tipo":"pedir_confirmacion"} {"tipo":"confirmar"} {"tipo":"cancelar_confirmacion"} {"tipo":"alerta_fraude"}
-{"tipo":"pendiente_sustituto","de","a","cantidad"} {"tipo":"pendiente_queso","activo","quesoTipo"}`;
+{"tipo":"pendiente_sustituto","de","a","cantidad"} {"tipo":"pendiente_queso","activo","quesoTipo"}
+{"tipo":"mostrar_categoria","cat"} (cat: Verduras, Frutas, Pan, Lácteos o Almacén) {"tipo":"mostrar_producto","id"}
+Si pregunta qué tienes de algo, usa mostrar_categoria; si pregunta un precio o si tienes un producto, responde y usa mostrar_producto sin agregarlo.`;
 }
 
 async function cerebroIA(texto, estado){
@@ -647,6 +697,8 @@ function aplicar(acciones){
         S.esperandoConfirmacion = false; break;
       }
       case 'quitar': S.carro = S.carro.filter(i => i.id !== a.id); S.esperandoConfirmacion = false; break;
+      case 'mostrar_categoria': mostrarCategoria(a.cat); break;
+      case 'mostrar_producto': if (PROD[a.id]) mostrarCategoria(PROD[a.id].cat, a.id); break;
       case 'pendiente_queso': S.quesoPendiente = a.activo ? {tipo: a.quesoTipo || null} : null; break;
       case 'pendiente_sustituto': S.sustitutoPendiente = a.de ? {de:a.de, a:a.a, cantidad:a.cantidad || 1} : null; break;
       case 'pedir_confirmacion': pedirConfirmacion(); break;
@@ -815,6 +867,7 @@ function pintarCarro(){
     delete it.nuevo;
   });
   $('#carroVacio').hidden = S.carro.length > 0;
+  if (document.getElementById('grilla')) pintarFacil();
   $('#total').textContent = clp(totalDe(S.carro));
 }
 
@@ -854,30 +907,59 @@ function cambiarModo(m){
   guardar();
 }
 
-let catActual = 'Verduras';
+let catActual = 'Verduras', busqueda = '';
+function precioTexto(p){ return `${clp(p.precio)} / ${UNIDADES[p.unidad][0]}`; }
+function pasoDe(p){ return p.unidad === 'kg' ? 0.5 : 1; }
+
 function pintarFacil(){
   const cats = [...new Set(CATALOGO.map(p => p.cat))];
   $('#categorias').innerHTML = '';
   cats.forEach(c => {
     const b = document.createElement('button'); b.className = 'categoria'; b.textContent = c;
-    b.setAttribute('aria-pressed', c === catActual);
-    b.onclick = () => { catActual = c; pintarFacil(); };
+    b.setAttribute('aria-pressed', !busqueda && c === catActual);
+    b.onclick = () => { catActual = c; busqueda = ''; $('#buscador').value = ''; pintarFacil(); };
     $('#categorias').appendChild(b);
   });
-  $('#grilla').innerHTML = '';
-  CATALOGO.filter(p => p.cat === catActual).forEach(p => {
-    const b = document.createElement('button'); b.className = 'prod';
-    b.innerHTML = `<span class="emoji" aria-hidden="true">${p.emoji}</span><span class="nombre"></span><span class="precio">${clp(p.precio)} / ${UNIDADES[p.unidad][0]}${p.sinStock ? ' · no hay hoy' : ''}</span>`;
-    b.querySelector('.nombre').textContent = p.nombre;
-    if (p.sinStock) b.disabled = true;
-    b.onclick = () => {
-      const ex = S.carro.find(i => i.id === p.id);
-      const q = ex ? ex.cantidad + (p.unidad === 'kg' ? 0.5 : 1) : (p.unidad === 'kg' ? 1 : 1);
-      aplicar([ex ? {tipo:'cantidad', id:p.id, cantidad:q} : {tipo:'agregar', id:p.id, cantidad:q}]);
-      decir(`${p.nombre}: ${cantidadTexto(p, q)}.`);
-    };
-    $('#grilla').appendChild(b);
+  const q = normalizar(busqueda).trim();
+  const lista = q ? CATALOGO.filter(p => normalizar(p.nombre).includes(q) || p.alias.some(a => a.includes(q)) || (p.queso && 'queso'.startsWith(q.slice(0, 5))))
+                  : CATALOGO.filter(p => p.cat === catActual);
+  const g = $('#grilla'); g.innerHTML = '';
+  if (!lista.length){ g.innerHTML = '<p class="vacio">No encontré ese producto. Pruebe con otra palabra o pregúntele a la Caserita.</p>'; return; }
+  lista.forEach(p => {
+    const enCarro = S.carro.find(i => i.id === p.id);
+    const d = document.createElement('div');
+    d.className = 'prod' + (enCarro ? ' en-carro' : '') + (p.sinStock ? ' sin-stock' : '');
+    d.dataset.id = p.id;
+    d.innerHTML = `<span class="emoji" aria-hidden="true">${p.emoji}</span><span class="nombre"></span><span class="precio">${precioTexto(p)}</span>`;
+    d.querySelector('.nombre').textContent = p.nombre;
+    if (p.sinStock){
+      d.insertAdjacentHTML('beforeend', '<span class="agotado">No hay hoy</span>');
+    } else if (enCarro){
+      const c = document.createElement('div'); c.className = 'control';
+      c.innerHTML = `<button aria-label="Menos ${p.nombre}">−</button><span>${cantidadTexto(p, enCarro.cantidad)}</span><button aria-label="Más ${p.nombre}">+</button>`;
+      const [menos, mas] = c.querySelectorAll('button');
+      menos.onclick = () => {
+        const nq = +(enCarro.cantidad - pasoDe(p)).toFixed(2);
+        if (nq <= 0){ aplicar([{tipo:'quitar', id:p.id}]); decir(`Le saqué ${nombreVoz(p)}.`); }
+        else { aplicar([{tipo:'cantidad', id:p.id, cantidad:nq}]); decir(`${p.nombre}: ${cantidadTexto(p, nq)}.`); }
+      };
+      mas.onclick = () => { const nq = +(enCarro.cantidad + pasoDe(p)).toFixed(2); aplicar([{tipo:'cantidad', id:p.id, cantidad:nq}]); decir(`${p.nombre}: ${cantidadTexto(p, nq)}.`); };
+      d.appendChild(c);
+    } else {
+      const b = document.createElement('button'); b.className = 'agregar'; b.textContent = '＋ Agregar';
+      b.setAttribute('aria-label', `Agregar ${p.nombre}, ${precioTexto(p)}`);
+      b.onclick = () => { const q1 = p.unidad === 'kg' && p.queso ? 0.25 : 1; aplicar([{tipo:'agregar', id:p.id, cantidad:q1}]); decir(`Le puse ${queLleva(p, q1)}.`); };
+      d.appendChild(b);
+    }
+    g.appendChild(d);
   });
+}
+
+function mostrarCategoria(cat, idDestacar){
+  catActual = cat; busqueda = ''; $('#buscador').value = '';
+  pintarFacil();
+  const destino = idDestacar ? document.querySelector(`.prod[data-id="${idDestacar}"]`) : $('#catalogo');
+  if (destino){ destino.scrollIntoView({behavior:'smooth', block:'center'}); if (idDestacar) destino.classList.add('destacado'); }
 }
 
 function abrirHistorial(){
@@ -927,6 +1009,7 @@ $('#zonaTexto').onsubmit = e => { e.preventDefault(); const v = $('#entrada').va
 document.querySelectorAll('.atajo').forEach(b => b.onclick = () => procesar(b.dataset.frase));
 $('#btnTerminar').onclick = () => procesar('eso es todo');
 $('#btnHistorial').onclick = abrirHistorial;
+$('#buscador').oninput = e => { busqueda = e.target.value; pintarFacil(); };
 $('#cerrarHist').onclick = () => $('#dlgHistorial').close();
 $('#btnLenta').onclick = () => { S.lenta = !S.lenta; aplicarAjustes(); guardar(); decir(S.lenta ? 'Ya, le hablo más lentito.' : 'Ya, le hablo a velocidad normal.'); };
 $('#btnLetraMas').onclick = () => { S.fs = Math.min(30, S.fs + 2); aplicarAjustes(); guardar(); };
