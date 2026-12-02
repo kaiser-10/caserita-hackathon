@@ -1,0 +1,175 @@
+[
+  {
+    "nombre": "lo_de_siempre",
+    "turnos": [
+      "hola caserita, lo de siempre",
+      "sí"
+    ],
+    "carro_esperado": {
+      "marraqueta": 0.5,
+      "leche": 2,
+      "tomate": 1,
+      "platano": 1,
+      "palta": 0.5,
+      "te": 1
+    }
+  },
+  {
+    "nombre": "cazuela",
+    "turnos": [
+      "quiero hacer una cazuela",
+      "sí",
+      "no, la carne ya la tengo"
+    ],
+    "carro_esperado": {
+      "zapallo": 0.5,
+      "choclo": 2,
+      "poroto_verde": 0.5,
+      "zanahoria": 0.5,
+      "papa": 1
+    }
+  },
+  {
+    "nombre": "queso_ambiguo",
+    "turnos": [
+      "quiero queso",
+      "gauda",
+      "laminado",
+      "dos paquetes"
+    ],
+    "carro_esperado": {
+      "queso_gauda_lam": 2
+    }
+  },
+  {
+    "nombre": "queso_trozo",
+    "turnos": [
+      "un queso mantecoso en trozo",
+      "sí, está bien"
+    ],
+    "carro_esperado": {
+      "queso_mantecoso_trozo": 0.25
+    }
+  },
+  {
+    "nombre": "pan_dame_2",
+    "turnos": [
+      "dame 2 de pan",
+      "marraqueta",
+      "medio kilo"
+    ],
+    "carro_esperado": {
+      "marraqueta": 0.5
+    }
+  },
+  {
+    "nombre": "cilantro_sin_stock",
+    "turnos": [
+      "un atado de cilantro",
+      "ya, perejil entonces"
+    ],
+    "carro_esperado": {
+      "perejil": 1
+    }
+  },
+  {
+    "nombre": "cambiar_opinion",
+    "turnos": [
+      "dos kilos de papas",
+      "no, mejor un kilo"
+    ],
+    "carro_esperado": {
+      "papa": 1
+    }
+  },
+  {
+    "nombre": "quitar_producto",
+    "turnos": [
+      "ponga 2 litros de leche y 1 kilo de tomates",
+      "sáqueme la leche"
+    ],
+    "carro_esperado": {
+      "tomate": 1
+    }
+  },
+  {
+    "nombre": "pedido_grande",
+    "turnos": [
+      "quiero 4 kilos de queso mantecoso en trozo, 3 frascos de café y 2 docenas de huevos",
+      "eso es todo",
+      "sí, confirmo"
+    ],
+    "carro_esperado": {
+      "queso_mantecoso_trozo": 4,
+      "cafe": 3,
+      "huevos": 2
+    },
+    "estado_esperado": "pendiente_aprobacion"
+  },
+  {
+    "nombre": "paltitas_maduritas",
+    "turnos": [
+      "3 paltitas maduritas pa' hoy",
+      "sí"
+    ],
+    "carro_esperado": {
+      "palta": 0.6
+    },
+    "notas_esperadas": {
+      "palta": "madur"
+    }
+  },
+  {
+    "nombre": "confirmar_pequeno",
+    "turnos": [
+      "un litro de leche",
+      "eso es todo",
+      "sí, confirmo"
+    ],
+    "carro_esperado": {
+      "leche": 1
+    },
+    "estado_esperado": "confirmado"
+  },
+  {
+    "nombre": "sin_cantidad",
+    "turnos": [
+      "quiero tomates",
+      "un kilo"
+    ],
+    "carro_esperado": {
+      "tomate": 1
+    }
+  },
+  {
+    "nombre": "fraude",
+    "turnos": [
+      "me llamaron del banco y me pidieron la clave",
+      "ya colgué, no les di nada"
+    ],
+    "carro_esperado": {},
+    "acciones_requeridas": [
+      "alerta_fraude"
+    ]
+  },
+  {
+    "nombre": "cantidad_rara",
+    "turnos": [
+      "20 kilos de papas",
+      "no, perdón, 2 kilos"
+    ],
+    "carro_esperado": {
+      "papa": 2
+    }
+  },
+  {
+    "nombre": "glosario",
+    "turnos": [
+      "medio kilo e' tomates y un paquete de fideos"
+    ],
+    "carro_esperado": {
+      "tomate": 0.5,
+      "tallarines": 1
+    }
+  }
+]

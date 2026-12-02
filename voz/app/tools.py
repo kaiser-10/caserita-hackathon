@@ -28,6 +28,7 @@ ESPERANDO_POR_CODIGO = {
     "CONFIRMADO": None,
     "PENDIENTE_APROBACION": None,
     "ERROR": None,
+    "ALERTA_FRAUDE": None,
 }
 
 # ---------------------------------------------------------------- formato
@@ -96,6 +97,9 @@ class Sesion:
         self.items: dict[str, dict] = {}
         self.resumen_leido = False
         self.estado = "abierto"
+        # Propuesta pendiente de un "sí" del cliente. confirmado=true / agregar=true solo valen si coinciden con ella
+        # (validación en código: el LLM no puede saltarse confirmaciones por su cuenta).
+        self.pendiente: dict | None = None
 
 
 SESIONES: dict[str, Sesion] = {}
@@ -198,6 +202,7 @@ def agregar_al_carro(session_id: str, id: str, cantidad: float | None = None, un
     p = CATALOGO.get(id)
     if p is None:
         return _res(False, "PRODUCTO_NO_EXISTE", f"No existe el producto '{id}'.")
+    confirmado = bool(confirmado) and bool(s.pendiente) and s.pendiente.get("id") == id
     uv = p["unidad_venta"]
     if not p.get("stock", True):
         sust = CATALOGO.get(p.get("sustituto") or "")
@@ -214,6 +219,7 @@ def agregar_al_carro(session_id: str, id: str, cantidad: float | None = None, un
             c = p["cantidad_sugerida"]
             sub = _r(p["precio"] * c)
             prop = {"id": id, "cantidad": c, "unidad": uv, "subtotal": sub}
+            s.pendiente = {"tipo": "item", "id": id}
             return _res(False, "PROPONER_CANTIDAD", f"Sin cantidad; se propone {formato_cantidad(c, uv)}.",
                         f"¿Le parece {formato_cantidad(c, uv)}, {formato_precio(sub)}?", {"propuesta": prop, "producto": _prod(p)})
         return _res(False, "FALTA_CANTIDAD", "Falta la cantidad.", _preg_cantidad(p), {"producto": _prod(p)})
@@ -237,6 +243,7 @@ def agregar_al_carro(session_id: str, id: str, cantidad: float | None = None, un
         sub = _r(p["precio"] * kg)
         prop = {"id": id, "cantidad": kg, "unidad": "kg", "subtotal": sub, "unidades": cantidad}
         if not confirmado:
+            s.pendiente = {"tipo": "item", "id": id}
             return _res(False, "CONFIRMAR_CONVERSION", f"{_num(cantidad)} unidades equivalen a {kg} kg.",
                         f"{_num(cantidad)} {_nombre_corto(p).lower()} son más o menos {_num(kg)} kilos, {formato_precio(sub)}. ¿Se las agrego?",
                         {"propuesta": prop, "producto": _prod(p)})
@@ -254,12 +261,14 @@ def agregar_al_carro(session_id: str, id: str, cantidad: float | None = None, un
     lo, hi = p.get("rango_normal", [0, math.inf])
     if not confirmado and not (lo <= cantidad <= hi):
         txt = formato_cantidad(cantidad, uv)
+        s.pendiente = {"tipo": "item", "id": id}
         return _res(False, "CONFIRMAR_CANTIDAD", f"Cantidad fuera de lo normal: {txt}.",
                     f"¿Seguro que quiere {txt} de {_nombre_corto(p).lower()}?",
                     {"propuesta": {"id": id, "cantidad": cantidad, "unidad": uv, "subtotal": _r(p["precio"] * cantidad)},
                      "producto": _prod(p)})
 
     _poner(s, id, cantidad, nota, reemplazar)
+    s.pendiente = None
     linea = _linea(id, s.items[id])
     acciones = []
     # La web FIJA la cantidad con "agregar" (no suma): siempre se envía el total del ítem.
@@ -310,8 +319,10 @@ def ver_carro(session_id: str) -> dict:
     return _res(True, "OK", _resumen_texto(carro), None, carro, [{"tipo": "ver_carro"}])
 
 
-def _paquete(session_id: str, items: list[dict], agregar: bool, etiqueta: str, pregunta_final: str | None, extra: dict) -> dict:
+def _paquete(session_id: str, items: list[dict], agregar: bool, etiqueta: str, pregunta_final: str | None, extra: dict,
+             clave: str = "") -> dict:
     s = get_sesion(session_id)
+    agregar = bool(agregar) and s.pendiente == {"tipo": "paquete", "clave": clave}
     lineas = []
     for it in items:
         p = CATALOGO.get(it["id"])
@@ -324,18 +335,20 @@ def _paquete(session_id: str, items: list[dict], agregar: bool, etiqueta: str, p
         datos["pregunta_final"] = pregunta_final
     texto = "; ".join(f"{formato_cantidad(l['cantidad'], l['unidad'])} de {_nombre_corto(CATALOGO[l['id']])}" for l in lineas)
     if not agregar:
+        s.pendiente = {"tipo": "paquete", "clave": clave}
         return _res(False, "PROPUESTA", f"{etiqueta}: {texto}. Total {formato_precio(total)}.", "¿Se lo agrego todo?", datos)
     acciones = []
     for l in lineas:
         _poner(s, l["id"], l["cantidad"], None, False)
         acciones.append({"tipo": "agregar", "id": l["id"], "cantidad": s.items[l["id"]]["cantidad"]})
+    s.pendiente = None
     datos["carro"] = _carro_dict(s)
     return _res(True, "OK", f"Agregado: {texto}. Total {formato_precio(total)}.", pregunta_final, datos, acciones)
 
 
 def lo_de_siempre(session_id: str, agregar: bool = False) -> dict:
     ls = NEGOCIO["lo_de_siempre"]
-    return _paquete(session_id, ls["items"], agregar, "Lo de siempre", None, {"cliente": ls.get("cliente")})
+    return _paquete(session_id, ls["items"], agregar, "Lo de siempre", None, {"cliente": ls.get("cliente")}, "lo_de_siempre")
 
 
 def agregar_receta(session_id: str, nombre: str, agregar: bool = False) -> dict:
@@ -344,7 +357,7 @@ def agregar_receta(session_id: str, nombre: str, agregar: bool = False) -> dict:
     if clave is None:
         return _res(False, "PRODUCTO_NO_EXISTE", f"No tengo la receta '{nombre}'.", None, {"recetas_disponibles": list(recetas)})
     r = recetas[clave]
-    return _paquete(session_id, r["items"], agregar, f"Para {clave}", r.get("pregunta_final"), {"receta": clave})
+    return _paquete(session_id, r["items"], agregar, f"Para {clave}", r.get("pregunta_final"), {"receta": clave}, "receta:" + clave)
 
 
 def confirmar_pedido(session_id: str, cliente_confirmo: bool = False) -> dict:
@@ -374,6 +387,31 @@ def confirmar_pedido(session_id: str, cliente_confirmo: bool = False) -> dict:
 
 
 # ---------------------------------------------------------------- LLM
+def alerta_fraude(session_id: str, motivo: str = "") -> dict:
+    """Posible estafa (llamada del banco, premios, piden comprar tarjetas/claves): avisa a la hija."""
+    hija = NEGOCIO["cliente_demo"]["contacto_copia"]
+    return _res(True, "ALERTA_FRAUDE", f"Se avisó a {hija} por posible estafa: {motivo}".strip(),
+                None, {"motivo": motivo}, [{"tipo": "alerta_fraude"}])
+
+
+def sincronizar_carro(session_id: str, items: list[dict]) -> bool:
+    """Reemplaza el carro de la sesión por el que manda la web (fuente de verdad).
+    items: [{"id","cantidad","nota"?}]. Ignora ids desconocidos. Devuelve True si hubo cambios."""
+    s = get_sesion(session_id)
+    nuevo = {}
+    for it in items or []:
+        if it.get("id") in CATALOGO and float(it.get("cantidad") or 0) > 0:
+            nuevo[it["id"]] = {"cantidad": float(it["cantidad"]), "nota": it.get("nota")}
+    viejo = {k: {"cantidad": float(v["cantidad"]), "nota": v.get("nota")} for k, v in s.items.items()}
+    if nuevo == viejo:
+        return False
+    s.items = nuevo
+    s.resumen_leido = False
+    if s.estado != "abierto":
+        s.estado = "abierto"
+    return True
+
+
 def _fn(name, desc, props=None, required=None):
     return {"type": "function", "function": {"name": name, "description": desc, "parameters": {
         "type": "object", "properties": props or {}, "required": required or []}}}
@@ -386,9 +424,12 @@ TOOLS_SCHEMA = [
         "Agrega un producto al carro. Solo con cantidad dicha por el cliente; nunca inventar cantidades. "
         "Use confirmado=true solo tras el sí del cliente a una propuesta. reemplazar=true para cambiar la cantidad.",
         {"id": {"type": "string"}, "cantidad": {"type": "number"},
-         "unidad": {"type": "string", "description": "kg, g, unidad, litro, paquete, etc., tal como lo dijo el cliente"},
+         "unidad": {"type": "string", "description": "Unidad TAL COMO la dijo el cliente: kilo, gramos, litro, paquete... "
+                    "Si dijo solo un número sin unidad ('dame 2', '3 paltitas'), use 'unidad'. Nunca suponga kilos."},
          "nota": {"type": "string", "description": "ej. maduras, no tan maduras"},
-         "confirmado": {"type": "boolean"}, "reemplazar": {"type": "boolean"}}, ["id"]),
+         "confirmado": {"type": "boolean", "description": "true SOLO si el cliente acaba de decir sí a la propuesta de la herramienta para este mismo producto"},
+         "reemplazar": {"type": "boolean", "description": "true si el cliente corrige la cantidad de algo que ya está en el carro"}},
+        ["id", "unidad"]),
     _fn("quitar_del_carro", "Quita un producto del carro (completo o una cantidad).",
         {"id": {"type": "string"}, "cantidad": {"type": "number"}}, ["id"]),
     _fn("ver_carro", "Muestra y entrega el resumen hablado del carro con el total. Úsela para leer el pedido al cliente."),
@@ -398,10 +439,12 @@ TOOLS_SCHEMA = [
         {"nombre": {"type": "string"}, "agregar": {"type": "boolean"}}, ["nombre"]),
     _fn("confirmar_pedido", "Confirma el pedido. Primero lea el resumen; use cliente_confirmo=true solo si el cliente dijo sí explícito a confirmarlo.",
         {"cliente_confirmo": {"type": "boolean"}}),
+    _fn("alerta_fraude", "Úsela si el cliente menciona llamadas del banco, premios, que le pidieron claves, códigos o comprar tarjetas de regalo. Avisa a la hija.",
+        {"motivo": {"type": "string"}}),
 ]
 
 _FUNCS = {f.__name__: f for f in (buscar_productos, agregar_al_carro, quitar_del_carro, ver_carro, lo_de_siempre,
-                                  agregar_receta, confirmar_pedido)}
+                                  agregar_receta, confirmar_pedido, alerta_fraude)}
 
 
 def ejecutar(session_id: str, nombre: str, args: dict) -> dict:

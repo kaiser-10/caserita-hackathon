@@ -26,7 +26,7 @@ CODIGOS_TABLA = {
 }
 NOMBRES_TOOLS = {
     "buscar_productos", "agregar_al_carro", "quitar_del_carro", "ver_carro",
-    "lo_de_siempre", "agregar_receta", "confirmar_pedido",
+    "lo_de_siempre", "agregar_receta", "confirmar_pedido", "alerta_fraude",
 }
 
 
@@ -265,6 +265,7 @@ def test_palta_conversion_confirmada_agrega_en_kg(sid):
 
 
 def test_palta_unidades_confirmado_true_convierte_y_agrega(sid):
+    tools.agregar_al_carro(sid, "palta", 3, unidad="unidades")  # propuesta
     r = tools.agregar_al_carro(sid, "palta", 3, unidad="unidades", confirmado=True)
     assert r["codigo"] == "OK"
     assert r["acciones"][0]["cantidad"] == pytest.approx(0.6)
@@ -328,6 +329,7 @@ def test_fuera_de_rango_pide_confirmacion(sid):
 
 
 def test_fuera_de_rango_confirmado_agrega(sid):
+    tools.agregar_al_carro(sid, "papa", 20)  # CONFIRMAR_CANTIDAD
     r = tools.agregar_al_carro(sid, "papa", 20, confirmado=True)
     assert r["codigo"] == "OK"
     assert r["acciones"] == [{"tipo": "agregar", "id": "papa", "cantidad": pytest.approx(20)}]
@@ -548,6 +550,7 @@ def test_lo_de_siempre_por_defecto_no_agrega(sid):
 
 
 def test_lo_de_siempre_agregar_true_genera_6_acciones_agregar(sid):
+    tools.lo_de_siempre(sid)  # propuesta
     r = tools.lo_de_siempre(sid, agregar=True)
     assert r["codigo"] == "OK"
     assert r["ok"] is True
@@ -592,6 +595,7 @@ def test_receta_mayuscula_funciona(sid):
 
 
 def test_receta_agregar_true_genera_acciones_y_pregunta_final(sid):
+    tools.agregar_receta(sid, "cazuela")  # propuesta
     r = tools.agregar_receta(sid, "cazuela", agregar=True)
     assert r["codigo"] == "OK"
     assert r["ok"] is True
@@ -691,7 +695,7 @@ def test_ejecutar_captura_excepciones_por_args_faltantes(sid):
 # ---------------------------------------------------------------------------
 
 def test_tools_schema_tiene_7_funciones():
-    assert len(tools.TOOLS_SCHEMA) == 7
+    assert len(tools.TOOLS_SCHEMA) == 8
 
 
 def test_tools_schema_formato_openai_y_nombres():
@@ -749,3 +753,66 @@ def test_esperando_sin_stock_es_confirmacion_o_nulo():
 
 def test_esperando_cubre_todos_los_codigos_de_la_tabla():
     assert CODIGOS_TABLA <= set(tools.ESPERANDO_POR_CODIGO.keys())
+
+
+# ---------------------------------------------------------------------------
+# alerta_fraude y sincronización con el carro de la web
+# ---------------------------------------------------------------------------
+
+def test_alerta_fraude_emite_accion(sid):
+    r = tools.alerta_fraude(sid, "me llamaron del banco")
+    assert r["ok"] is True
+    assert r["codigo"] == "ALERTA_FRAUDE"
+    assert r["acciones"] == [{"tipo": "alerta_fraude"}]
+
+
+def test_sincronizar_carro_reemplaza_y_resetea_resumen(sid):
+    tools.agregar_al_carro(sid, "papa", 1)
+    tools.ver_carro(sid)
+    cambio = tools.sincronizar_carro(sid, [{"id": "leche", "cantidad": 2}, {"id": "inexistente", "cantidad": 1}])
+    assert cambio is True
+    assert set(tools.get_sesion(sid).items) == {"leche"}
+    r = tools.confirmar_pedido(sid, cliente_confirmo=True)
+    assert r["codigo"] == "RESUMEN_REQUERIDO"
+
+
+def test_sincronizar_carro_sin_cambios(sid):
+    tools.agregar_al_carro(sid, "papa", 1)
+    assert tools.sincronizar_carro(sid, [{"id": "papa", "cantidad": 1}]) is False
+
+
+# ---------------------------------------------------------------------------
+# El LLM no puede saltarse confirmaciones: confirmado/agregar solo valen con propuesta pendiente
+# ---------------------------------------------------------------------------
+
+def test_confirmado_sin_propuesta_se_ignora_fuera_de_rango(sid):
+    r = tools.agregar_al_carro(sid, "papa", 20, unidad="kg", confirmado=True)
+    assert r["codigo"] == "CONFIRMAR_CANTIDAD"
+
+
+def test_confirmado_sin_propuesta_se_ignora_conversion(sid):
+    r = tools.agregar_al_carro(sid, "palta", 3, unidad="unidad", confirmado=True)
+    assert r["codigo"] == "CONFIRMAR_CONVERSION"
+
+
+def test_confirmado_de_otro_producto_no_vale(sid):
+    tools.agregar_al_carro(sid, "papa", 20)
+    r = tools.agregar_al_carro(sid, "palta", 3, unidad="unidad", confirmado=True)
+    assert r["codigo"] == "CONFIRMAR_CONVERSION"
+
+
+def test_lo_de_siempre_agregar_sin_propuesta_devuelve_propuesta(sid):
+    r = tools.lo_de_siempre(sid, agregar=True)
+    assert r["codigo"] == "PROPUESTA"
+    assert r["acciones"] == []
+
+
+def test_receta_distinta_a_la_propuesta_no_se_agrega(sid):
+    tools.agregar_receta(sid, "ensalada")
+    r = tools.agregar_receta(sid, "cazuela", agregar=True)
+    assert r["codigo"] == "PROPUESTA"
+
+
+def test_unidad_es_obligatoria_en_schema():
+    f = next(t["function"] for t in tools.TOOLS_SCHEMA if t["function"]["name"] == "agregar_al_carro")
+    assert "unidad" in f["parameters"]["required"]
